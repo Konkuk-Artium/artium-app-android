@@ -41,7 +41,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GreetingPreview() {
     ArtiumTheme {
+        val fakeNav = rememberNavController()
         ArchiveScreen(
+            navController = fakeNav,
             onCardClick = {},
             onArrowClick = {},
             onButtonClick = {},

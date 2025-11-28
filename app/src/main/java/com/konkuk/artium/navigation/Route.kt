@@ -2,6 +2,10 @@ package com.konkuk.artium.navigation
 
 sealed class Route(val path: String) {
 
+    data object WebSignIn : Route("signin")
+    data object WebSignUp : Route("signup")
+    data object WebTicket : Route("ticket") // 혹은 tickets
+    data object WebMyPage : Route("mypage")
     object Archive : Route("archive_route")
 
     object MyViewedWorks : Route("my_viewed_works_route")
@@ -26,9 +30,19 @@ sealed class Route(val path: String) {
     }
 
     object Community : Route("community_route")
+    // 탭 이동용 'Ticket' (그대로 유지)
     object Ticket : Route("ticket_route")
+
+    // 이름 변경: Ticket -> Payment (결제 화면용)
+    object Payment : Route("payment_route/{title}/{price}") {
+        fun createRoute(title: String, price: Int): String {
+            return "payment_route/$title/$price"
+        }
+    }
     object Setting : Route("setting_route")
 }
+
+
 
 sealed class CommunityRoute(val route: String) {
     object CommunityHome : CommunityRoute("community/home")

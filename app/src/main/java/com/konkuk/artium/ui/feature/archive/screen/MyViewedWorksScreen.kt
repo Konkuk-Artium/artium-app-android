@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.konkuk.artium.R
 import com.konkuk.artium.navigation.ArtiumBottomBar
 import com.konkuk.artium.ui.common.component.ArtiumTopBar
@@ -37,6 +39,7 @@ data class Work(
 
 @Composable
 fun MyViewedWorksScreen(
+    navController: NavHostController,
     modifier: Modifier = Modifier,
     onNavigateToWriteArtWork: () -> Unit,
     onNavigateToDetail: (Int) -> Unit
@@ -65,7 +68,9 @@ fun MyViewedWorksScreen(
             )
         },
         bottomBar = {
-            ArtiumBottomBar(modifier = Modifier.navigationBarsPadding())
+            ArtiumBottomBar(
+                navController = navController,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -91,7 +96,7 @@ fun MyViewedWorksScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.clickable {
-                        onNavigateToDetail(id)
+                            onNavigateToDetail(id)
                         }
                     ) {
                         Image(
@@ -117,11 +122,14 @@ fun MyViewedWorksScreen(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-private fun MyViewedWorksScreenPreview() {
+private fun PreviewMyViewedWorksScreen() {
+    val fakeNavController = rememberNavController()  // ⭐ 프리뷰용 NavController
+
     ArtiumTheme {
         MyViewedWorksScreen(
+            navController = fakeNavController,
             onNavigateToWriteArtWork = { /* Preview */ },
             onNavigateToDetail = { /* Preview */ }
-            )
+        )
     }
 }

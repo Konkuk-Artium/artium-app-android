@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.konkuk.artium.navigation.ArtiumBottomBar
 import com.konkuk.artium.ui.common.component.ArtiumTopBar
 import com.konkuk.artium.ui.feature.archive.component.MyArtworkList
@@ -31,6 +33,7 @@ import com.konkuk.artium.ui.feature.archive.viewmodel.ArchiveViewModel
 
 @Composable
 fun ArchiveScreen(
+    navController: NavHostController,
     modifier: Modifier = Modifier,
     viewModel: ArchiveViewModel = hiltViewModel(),
     onCardClick: () -> Unit,
@@ -63,7 +66,7 @@ fun ArchiveScreen(
             )
         },
         bottomBar = {
-            ArtiumBottomBar()
+            ArtiumBottomBar(navController = navController)
         }
     ) { padding ->
 
@@ -135,11 +138,14 @@ fun ArchiveScreen(
 @Preview(showBackground = true)
 @Composable
 private fun ArchiveScreenPreview() {
+    val navController = rememberNavController()
+
     ArchiveScreen(
+        navController = navController,
         onCardClick = {},
         onArrowClick = {},
         onButtonClick = {},
-        onNavigateToDetail = { _ -> },
+        onNavigateToDetail = {},
         onNavigateToWriteArtWork = { },
         onNavigateToTotalWorks = {}
     )
