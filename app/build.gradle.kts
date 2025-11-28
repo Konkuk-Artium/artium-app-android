@@ -25,8 +25,17 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "LOGIN_URL", "\"${properties["LOGIN_SERVER_URL"]}\"")
-        buildConfigField("String", "DATA_URL", "\"${properties["DATA_SERVER_URL"]}\"")
+        buildConfigField(
+            "String",
+            "DATA_URL",
+            "\"${properties["DATA_BASE_URL"]}\""
+        )
+
+        buildConfigField(
+            "String",
+            "FRONT_BASE_URL",
+            "\"${properties["FRONT_BASE_URL"]}\""
+        )
     }
 
     buildTypes {
@@ -79,7 +88,7 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
-  //  implementation(libs.coil.okhttp) // [수정] 이전 대화에서 수정한 coil-okhttp를 반영했습니다.
+    //  implementation(libs.coil.okhttp) // [수정] 이전 대화에서 수정한 coil-okhttp를 반영했습니다.
 
     // Network & Serialization
     implementation(platform(libs.okhttp.bom))
