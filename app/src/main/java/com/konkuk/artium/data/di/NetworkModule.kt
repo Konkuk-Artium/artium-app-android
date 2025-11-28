@@ -15,15 +15,15 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    @LoginNetwork
-    @Provides
-    @Singleton
-    fun provideLoginRetrofit(): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(BuildConfig.LOGIN_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
+//    @LoginNetwork
+//    @Provides
+//    @Singleton
+//    fun provideLoginRetrofit(): Retrofit {
+//        return Retrofit.Builder()
+//            .baseUrl(BuildConfig.AUTH_BASE_URL)
+//            .addConverterFactory(GsonConverterFactory.create())
+//            .build()
+//    }
 
     @DataNetwork
     @Provides
