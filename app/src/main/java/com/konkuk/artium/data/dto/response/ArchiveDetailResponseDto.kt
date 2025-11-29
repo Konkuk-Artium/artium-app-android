@@ -8,6 +8,7 @@ data class ArchiveDetailResponseDto(
     @SerializedName("content") val content: String?,
     @SerializedName("view_date") val view_date: String?,
     @SerializedName("rating") val rating: Int?,
+    @SerializedName("is_public") val is_public: Boolean?,
     @SerializedName("images") val images: List<ArchiveImageDto>?
 )
 
