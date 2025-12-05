@@ -12,7 +12,7 @@ data class BottomNavItem(
 val BottomNavItems = listOf(
     BottomNavItem(Route.Archive, "Archive", R.drawable.ic_archive),
     BottomNavItem(Route.Community, "Community", R.drawable.ic_community),
-    BottomNavItem(Route.Ticket, "Ticket", R.drawable.ic_store),
+    BottomNavItem(Route.WebTicket, "Ticket", R.drawable.ic_store),
     BottomNavItem(Route.Setting, "Setting", R.drawable.ic_settings),
 )
 
