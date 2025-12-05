@@ -4,7 +4,7 @@ sealed class Route(val path: String) {
 
     data object WebSignIn : Route("signin")
     data object WebSignUp : Route("signup")
-    data object WebTicket : Route("tickets") // 혹은 ticket
+    data object WebTicket : Route("ticket") // 혹은 tickets
     data object WebMyPage : Route("mypage")
     object Archive : Route("archive_route")
 
@@ -30,6 +30,8 @@ sealed class Route(val path: String) {
     }
 
     object Community : Route("community_route")
+    // 탭 이동용 'Ticket' (그대로 유지)
+    object Ticket : Route("ticket_route")
 
     // 이름 변경: Ticket -> Payment (결제 화면용)
     object Payment : Route("payment_route/{title}/{price}") {
@@ -43,15 +45,13 @@ sealed class Route(val path: String) {
 
 
 sealed class CommunityRoute(val route: String) {
+    object CommunityHome : CommunityRoute("community/home")
 
-    object CommunityDetail : CommunityRoute("community/{id}") {
-        fun createRoute(postId: Int) = "community/$postId"
-    }
     object QnaList : CommunityRoute("community/qna/list")
-
+    object QnaDetail : CommunityRoute("community/qna/detail/{postId}")
     object QnaWrite : CommunityRoute("community/qna/write")
 
     object FreeList : CommunityRoute("community/free/list")
-
+    object FreeDetail : CommunityRoute("community/free/detail/{postId}")
     object FreeWrite : CommunityRoute("community/free/write")
 }
