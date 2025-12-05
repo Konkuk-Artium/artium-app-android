@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.konkuk.artium.navigation.ArtiumBottomBar
 import com.konkuk.artium.ui.feature.settings.component.SettingMenuItem
 import com.konkuk.artium.ui.theme.ArtiumTheme
@@ -28,6 +30,7 @@ import com.konkuk.artium.ui.theme.figmaShadow
 
 @Composable
 fun SettingScreen(
+    navController: NavHostController,
     modifier: Modifier = Modifier,
     onNavigateToProfile: () -> Unit,
     onNavigateToBookingHistory: () -> Unit
@@ -59,7 +62,9 @@ fun SettingScreen(
             }
         },
         bottomBar = {
-            ArtiumBottomBar(modifier = Modifier.navigationBarsPadding())
+            ArtiumBottomBar(
+                navController = navController,
+            )
         },
         containerColor = ArtiumTheme.colors.bg
     ) { innerPadding ->
@@ -94,8 +99,10 @@ fun SettingScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun SettingScreenPreview() {
+    val fakeNavController = rememberNavController()
     ArtiumTheme {
         SettingScreen(
+            navController = fakeNavController,
             onNavigateToProfile = {},
             onNavigateToBookingHistory = {}
         )

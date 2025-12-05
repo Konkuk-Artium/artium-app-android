@@ -15,17 +15,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    @LoginNetwork
-    @Provides
-    @Singleton
-    fun provideLoginRetrofit(): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(BuildConfig.LOGIN_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
-
-    @DataNetwork
+    // 1. Data Network Retrofit 인스턴스 제공 (Qualifier 사용)
+    @DataNetwork // ⚠️ Qualifier는 해당 Retrofit 인스턴스를 식별
     @Provides
     @Singleton
     fun provideDataRetrofit(): Retrofit {
@@ -35,13 +26,16 @@ object NetworkModule {
             .build()
     }
 
+    // 2. ArchiveService 제공 (중복 제거 및 Qualifier 사용)
     @Provides
     @Singleton
     fun provideArchiveService(
+        // provideDataRetrofit이 제공하는 Retrofit 인스턴스를 요청합니다.
         @DataNetwork retrofit: Retrofit
     ): ArchiveService =
         retrofit.create(ArchiveService::class.java)
 
+    // 3. CommunityService 제공
     @Provides
     @Singleton
     fun provideCommunityService(

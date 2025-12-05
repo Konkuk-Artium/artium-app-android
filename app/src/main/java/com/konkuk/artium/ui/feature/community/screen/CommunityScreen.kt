@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.konkuk.artium.R
 import com.konkuk.artium.navigation.ArtiumBottomBar
 import com.konkuk.artium.ui.feature.community.component.CommunityArchiveToggle
@@ -32,6 +34,7 @@ import com.konkuk.artium.ui.theme.Brand_BS_Black_24
 
 @Composable
 fun CommunityScreen(
+    navController: NavHostController,
     modifier: Modifier = Modifier,
     onNavigateToProfile: () -> Unit = {},
     onNavigateToBookingHistory: () -> Unit = {}
@@ -73,7 +76,9 @@ fun CommunityScreen(
 
         },
         bottomBar = {
-            ArtiumBottomBar(modifier = Modifier.navigationBarsPadding())
+            ArtiumBottomBar(
+                navController = navController,
+            )
         },
         containerColor = ArtiumTheme.colors.bg
     ) { innerPadding ->
@@ -143,9 +148,11 @@ fun CommunityScreen(
 @Preview(showBackground = true)
 @Composable
 fun CommunityScreenPreview() {
+    val fakeNavController = rememberNavController()
     ArtiumTheme {
         // Preview는 navigation 함수 동작 불필요 → 빈 람다로 전달
         CommunityScreen(
+            navController = fakeNavController,
             onNavigateToProfile = {},
             onNavigateToBookingHistory = {}
         )

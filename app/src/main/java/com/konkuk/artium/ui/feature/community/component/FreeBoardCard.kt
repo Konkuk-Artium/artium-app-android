@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +35,8 @@ fun FreeBoardCard(
     post3Comment: Int,
     onArrowClick: () -> Unit = {}
 ) {
+    val isEmpty = post1Title.isNullOrEmpty() && post2Title.isNullOrEmpty()
+
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
@@ -61,6 +64,11 @@ fun FreeBoardCard(
                 border = BorderStroke(1.dp, Color(0xFFD0D0D0))
 
             ) {
+                if (isEmpty) {
+                    Text("게시글이 없습니다", color = Color.Gray, modifier = Modifier.padding(16.dp))
+                } else {
+
+
                 // 2. 첫 번째 글
                 PostItemRow(
                     title = post1Title,
@@ -99,7 +107,7 @@ fun FreeBoardCard(
             }
         }
     }
-}
+}}
 
 @Preview(showBackground = true, backgroundColor = 0xFFF2EDED)
 @Composable

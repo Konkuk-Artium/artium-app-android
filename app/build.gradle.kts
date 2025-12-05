@@ -25,8 +25,17 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "LOGIN_URL", "\"${properties["LOGIN_SERVER_URL"]}\"")
-        buildConfigField("String", "DATA_URL", "\"${properties["DATA_SERVER_URL"]}\"")
+        buildConfigField(
+            "String",
+            "DATA_URL",
+            "\"${properties["DATA_BASE_URL"]}\""
+        )
+
+        buildConfigField(
+            "String",
+            "FRONT_BASE_URL",
+            "\"${properties["FRONT_BASE_URL"]}\""
+        )
     }
 
     buildTypes {
@@ -41,6 +50,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -79,7 +89,7 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
-  //  implementation(libs.coil.okhttp) // [수정] 이전 대화에서 수정한 coil-okhttp를 반영했습니다.
+    //  implementation(libs.coil.okhttp) // [수정] 이전 대화에서 수정한 coil-okhttp를 반영했습니다.
 
     // Network & Serialization
     implementation(platform(libs.okhttp.bom))
@@ -114,6 +124,7 @@ dependencies {
 
     // WebView
     implementation("com.google.accompanist:accompanist-webview:0.34.0")
+    implementation("androidx.webkit:webkit:1.5.0")
 
     // Hilt
     implementation(libs.hilt.android)
@@ -128,4 +139,6 @@ dependencies {
 
     // Palette
     implementation("androidx.palette:palette:1.0.0")
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,6 +33,8 @@ fun QnaCard(
     post2Comment: Int,
     onArrowClick: () -> Unit = {}
 ) {
+    val isEmpty = post1Title.isNullOrEmpty() && post2Title.isNullOrEmpty()
+
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
@@ -50,39 +53,48 @@ fun QnaCard(
                 onArrowClick = {}
             )
 
-            // 2. 첫 번째 Q&A 아이템 (내부 카드)
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp), // 내부 카드 패딩
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFD0D0D0))
-
-            ) {
-                PostItemRow(
-                    title = post1Title,
-                    content = post1Content,
-                    likeCount = null, // Q&A는 좋아요 없음
-                    commentCount = post1Comment,
+            if (isEmpty) {
+                Text(
+                    text = "게시글이 없습니다",
+                    modifier = Modifier.padding(16.dp),
+                    color = Color.Gray
                 )
-            }
+            } else {
 
-            // 3. 두 번째 Q&A 아이템 (내부 카드)
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFD0D0D0))
-            ) {
-                PostItemRow(
-                    title = post2Title,
-                    content = post2Content,
-                    likeCount = null,
-                    commentCount = post2Comment,
-                )
+                // 2. 첫 번째 Q&A 아이템 (내부 카드)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp), // 내부 카드 패딩
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Color(0xFFD0D0D0))
+
+                ) {
+                    PostItemRow(
+                        title = post1Title,
+                        content = post1Content,
+                        likeCount = null, // Q&A는 좋아요 없음
+                        commentCount = post1Comment,
+                    )
+                }
+
+                // 3. 두 번째 Q&A 아이템 (내부 카드)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Color(0xFFD0D0D0))
+                ) {
+                    PostItemRow(
+                        title = post2Title,
+                        content = post2Content,
+                        likeCount = null,
+                        commentCount = post2Comment,
+                    )
+                }
             }
         }
     }

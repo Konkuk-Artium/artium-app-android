@@ -4,6 +4,7 @@ import com.konkuk.artium.data.dto.request.CommentWriteRequestDto
 import com.konkuk.artium.data.dto.request.CommunityPostRequestDto
 import com.konkuk.artium.data.dto.response.BaseResponse
 import com.konkuk.artium.data.dto.response.CommentResponseDto
+import com.konkuk.artium.data.dto.response.CommunityDashboardResponseDto
 import com.konkuk.artium.data.dto.response.CommunityDetailResponseDto
 import com.konkuk.artium.data.dto.response.CommunityListResponseDto
 import retrofit2.http.Body
@@ -15,7 +16,11 @@ import retrofit2.http.Path
 
 interface CommunityService {
 
-    @POST("community")
+    // 커뮤니티 메인대시보드
+    @GET("community/main/dashboard")
+    suspend fun getCommunityDashboard(): BaseResponse<CommunityDashboardResponseDto>
+
+
     suspend fun write(
         @Body body: CommunityPostRequestDto
     ): BaseResponse<CommunityDetailResponseDto>

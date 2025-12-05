@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +34,8 @@ fun PopularCard(
     post2Like: Int,
     post2Comment: Int
 ) {
+    val isEmpty = post1Title.isNullOrEmpty() && post2Title.isNullOrEmpty()
+
     // 1. "껍데기" 카드 (바깥쪽 큰 카드)
     Card(
         modifier = modifier,
@@ -53,39 +56,49 @@ fun PopularCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // 3. 첫 번째 "내부 카드"
-            Card(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFD0D0D0))
-            ) {
-                PostItemRow(
-                    title = post1Title,
-                    content = null,
-                    likeCount = post1Like,
-                    commentCount = post1Comment
+            if (isEmpty) {
+                Text(
+                    text = "게시글이 없습니다",
+                    modifier = Modifier.padding(16.dp),
+                    color = Color.Gray
                 )
-            }
+            } else {
 
-            Spacer(modifier = Modifier.height(14.dp))
 
-            // 4. 두 번째 "내부 카드"
-            Card(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFD0D0D0))
-            ) {
-                PostItemRow(
-                    title = post2Title,
-                    content = null,
-                    likeCount = post2Like,
-                    commentCount = post2Comment
-                )
+                // 3. 첫 번째 "내부 카드"
+                Card(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Color(0xFFD0D0D0))
+                ) {
+                    PostItemRow(
+                        title = post1Title,
+                        content = null,
+                        likeCount = post1Like,
+                        commentCount = post1Comment
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // 4. 두 번째 "내부 카드"
+                Card(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Color(0xFFD0D0D0))
+                ) {
+                    PostItemRow(
+                        title = post2Title,
+                        content = null,
+                        likeCount = post2Like,
+                        commentCount = post2Comment
+                    )
+                }
             }
         }
     }
