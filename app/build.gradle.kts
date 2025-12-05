@@ -24,7 +24,18 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "BASE_URL", "\"${properties["base.url"]}\"")
+
+        buildConfigField(
+            "String",
+            "DATA_URL",
+            "\"${properties["DATA_BASE_URL"]}\""
+        )
+
+        buildConfigField(
+            "String",
+            "FRONT_BASE_URL",
+            "\"${properties["FRONT_BASE_URL"]}\""
+        )
     }
 
     buildTypes {
@@ -39,6 +50,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -77,7 +89,7 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
-  //  implementation(libs.coil.okhttp) // [수정] 이전 대화에서 수정한 coil-okhttp를 반영했습니다.
+    //  implementation(libs.coil.okhttp) // [수정] 이전 대화에서 수정한 coil-okhttp를 반영했습니다.
 
     // Network & Serialization
     implementation(platform(libs.okhttp.bom))
@@ -86,6 +98,33 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlin.serialization.converter)
     implementation(libs.kotlinx.serialization.json)
+
+    // 강제 고정 - 어떤 라이브러리가 1.7.3을 끌어와도 무시함
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3") {
+        version {
+            strictly("1.6.3")
+        }
+    }
+
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.6.3") {
+        version {
+            strictly("1.6.3")
+        }
+    }
+
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json-okio:1.6.3") {
+        version {
+            strictly("1.6.3")
+        }
+    }
+
+    // Retrofit & Gson
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // WebView
+    implementation("com.google.accompanist:accompanist-webview:0.34.0")
+    implementation("androidx.webkit:webkit:1.5.0")
 
     // Hilt
     implementation(libs.hilt.android)
@@ -100,4 +139,6 @@ dependencies {
 
     // Palette
     implementation("androidx.palette:palette:1.0.0")
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

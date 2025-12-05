@@ -12,78 +12,72 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.konkuk.artium.R
+import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.konkuk.artium.ui.theme.ArtiumTheme
 
 @Composable
-fun ArtiumBottomBar(modifier: Modifier = Modifier) {
-    var selectedItem by remember { mutableStateOf(0) }
-    val items = listOf("My Archive", "Community", "Ticket", "Setting")
-    val icons = listOf(
-        R.drawable.ic_archive,
-        R.drawable.ic_community,
-        R.drawable.ic_store,
-        R.drawable.ic_settings
-    )
+fun ArtiumBottomBar(
+    navController: NavController
+) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
-    val selectedColor = ArtiumTheme.colors.primary
-    val unselectedColor = ArtiumTheme.colors.s40
     Column(
-        modifier = modifier
-        .background(ArtiumTheme.colors.white)
+        modifier = Modifier.background(ArtiumTheme.colors.white)
     ) {
-       
         Divider(color = ArtiumTheme.colors.nv80, thickness = 1.dp)
 
-
         Row(
-            modifier = modifier
-                .padding(top = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround//수평방향 동일한 여백 정렬
+            horizontalArrangement = Arrangement.SpaceAround,
+            modifier = Modifier
+                .background(ArtiumTheme.colors.white)
+                .padding(vertical = 12.dp)
         ) {
-            items.forEachIndexed { index, bottomBar ->
-                val isSelected = (selectedItem == index)
-                val color = if (isSelected) selectedColor else unselectedColor
+            BottomNavItems.forEach { item ->
+                val isSelected = currentRoute == item.route.path
 
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .clickable {
-                            selectedItem = index
-                            // TODO: 네비게이션 로직 연결
+                            navController.navigate(item.route.path) {
+                                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         },
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
-                        painter = painterResource(id = icons[index]),
-                        contentDescription = "bottomBar",
-                        tint = color
+                        painterResource(id = item.iconRes),
+                        contentDescription = null,
+                        tint = if (isSelected) ArtiumTheme.colors.primary else ArtiumTheme.colors.s40
                     )
+
                     Text(
-                        text = bottomBar,
-                        color = color,
-                        fontSize = 11.sp
+                        text = item.title,
+                        color = if (isSelected) ArtiumTheme.colors.primary else ArtiumTheme.colors.s40,
+                        fontSize = 12.sp
                     )
+
                 }
             }
         }
-        Divider(color = ArtiumTheme.colors.nv80, thickness = 1.dp)
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun ArtiumBottomBarPreview() {
+fun PreviewBottomBar() {
     MaterialTheme {
-        ArtiumBottomBar()
+        // 프리뷰는 NavController 필요 X → 더미 사용
+        // 실제 앱에서는 NavGraph에서 NavController 넣어줌
     }
 }
