@@ -1,5 +1,6 @@
 package com.konkuk.artium.data.dto.response
 
+import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -26,8 +27,14 @@ data class QnaItemDto(
     val commentCount: Int? = null
 )
 
-// 자유게시판 항목은 PopularItemDto와 구조가 같으므로 typealias로 재사용
-typealias FreeItemDto = PopularItemDto
+@Serializable
+data class FreeItemDto(
+    val id: Int? = null,
+    val title: String? = null,
+    val like: Int? = null,
+    @SerialName("comment")
+    val commentCount: Int? = null
+)
 
 
 // --- 2. 대시보드 응답 데이터 DTO 정의 ---
@@ -38,4 +45,22 @@ data class CommunityDashboardResponseDto(
     val popular: List<PopularItemDto>,
     val qna: List<QnaItemDto>,
     val free: List<FreeItemDto>
+)
+
+@Serializable
+data class ExploreArchiveDto(
+    @SerializedName("archive_id") val archiveId: Int,
+    @SerializedName("product_id") val productId: Int,
+    val title: String,
+    val thumbnail: String,
+    val rating: Int,
+    @SerializedName("view_date") val viewDate: String
+)
+
+
+@Serializable
+data class ExploreArchiveResponse(
+    val success: Boolean,
+    val error: String?,
+    val data: List<ExploreArchiveDto>
 )
