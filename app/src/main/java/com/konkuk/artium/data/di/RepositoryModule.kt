@@ -26,4 +26,11 @@ abstract class RepositoryModule {
         impl: CommunityRepositoryImpl
     ): CommunityRepository
 
+    // TokenManager 인터페이스와 구현체(TokenManagerImpl)를 바인딩
+    @Binds
+    @Singleton
+    abstract fun bindTokenManager(
+        impl: TokenManagerImpl
+    ): TokenManager
+
 }
