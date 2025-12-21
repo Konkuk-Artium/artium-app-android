@@ -1,12 +1,12 @@
 package com.konkuk.artium.ui.feature.archive.screen
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,51 +15,102 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.konkuk.artium.ui.common.component.HeaderBar
 import com.konkuk.artium.ui.common.component.TitleBar
-import com.konkuk.artium.ui.feature.archive.component.DateDropdownButton
 import com.konkuk.artium.ui.feature.archive.component.PhotoPickerBox
 import com.konkuk.artium.ui.feature.archive.component.RatingBar
 import com.konkuk.artium.ui.feature.archive.component.SaveButton
 import com.konkuk.artium.ui.feature.archive.component.ViewToggleButton
 import com.konkuk.artium.ui.feature.archive.component.WorkDropdownButton
 import com.konkuk.artium.ui.feature.archive.component.WriteInputBox
+import com.konkuk.artium.ui.feature.archive.viewmodel.ArchiveUiState
+import com.konkuk.artium.ui.feature.archive.viewmodel.ArchiveViewModel
 import com.konkuk.artium.ui.theme.ArtiumTheme
 
+/**
+ * 아카이브 글쓰기 / 수정 화면
+ * - ViewModel: ArchiveViewModel
+ * - 상태: ArchiveUiState의 writing* 필드 사용
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WritingArtworkScreen(
-    // artworkId가 null이면 '작성하기', null이 아니면 '수정하기' 모드
-    artworkId: Int = -1,
+    workId: Int? = null,
     onBackClick: () -> Unit = {},
     onSaveComplete: (newWorkId: Int) -> Unit,
+    viewModel: ArchiveViewModel,
 ) {
-    // ⭐️ 1. 필요한 상태(State) 변수들을 정의합니다.
-    var titleText by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("Select") }
-    var selectedDate by remember { mutableStateOf("Date") }
-    var currentRating by remember { mutableFloatStateOf(0.0f) }
-    var reviewText by remember { mutableStateOf("") }
-    var isPrivate by remember { mutableStateOf(false) } // false면 전체보기, true면 나만보기
+    val uiState by viewModel.uiState.collectAsState()
 
-    // TODO: artworkId가 null이 아니면 ViewModel에서 데이터 로드하여 위 State 변수들 초기화
+    // 새 글쓰기 모드로 진입 (수정 모드는 나중에 workId 받아서 넘겨도 됨)
+//    LaunchedEffect(Unit) {
+//        viewModel.enterWritingMode(workId = null)
+//    }
 
-    val categories = listOf("전시", "공연", "미디어", "기타") // 카테고리 목록
-    val dates = listOf("2023-01-01", "2023-03-15", "2023-07-22") // 날짜 목록 (실제로는 date picker로 선택)
+    // 화면 로드시 전달받은 workId로 초기화
+//    LaunchedEffect(workId) {
+//        viewModel.enterWritingMode(workId)
+//    }
+
+    WritingArtworkScreenContent(
+        uiState = uiState,
+        viewModel = viewModel,
+        onBackClick = onBackClick,
+        onTitleChange = viewModel::onTitleChange,
+        onReviewChange = viewModel::onReviewChange,
+        onRatingChange = viewModel::onRatingChange,
+        onPublicToggle = viewModel::onPublicToggle,
+        onWorkSelected = viewModel::onWorkSelected,
+        onSaveClick = {
+            Log.d("SAVE_FLOW", "🟢 onSaveClick called")
+            viewModel.saveArtwork(onSaveComplete)
+        }
+    )
+}
+
+/**
+ * 실제 UI 그리는 Composable
+ * - ViewModel에 직접 의존하지 않아서 Preview에서도 재사용 가능
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WritingArtworkScreenContent(
+    uiState: ArchiveUiState,
+    viewModel: ArchiveViewModel,
+    onBackClick: () -> Unit,
+    onTitleChange: (String) -> Unit,
+    onReviewChange: (String) -> Unit,
+    onRatingChange: (Float) -> Unit,
+    onPublicToggle: (Boolean) -> Unit,
+    onWorkSelected: (Long, String, String, String) -> Unit,
+    onSaveClick: () -> Unit
+) {
+
+    var workMenuExpanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.writingRating) {
+        Log.d("DEBUG_RATING", "⭐ writingRating = ${uiState.writingRating}")
+    }
 
     Scaffold(
         modifier = Modifier
@@ -67,12 +118,15 @@ fun WritingArtworkScreen(
             .navigationBarsPadding(),
         topBar = {
             HeaderBar(
-                title = "작품 쓰기",
+                title = when {
+                    uiState.writingIsSaving -> "저장 중..."
+                    uiState.editingWorkId != -1 -> "작품 쓰기"
+                    else -> "작품 쓰기"
+                },
                 onBackClick = onBackClick
             )
         },
         bottomBar = {
-            // 하단 저장 버튼
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -83,118 +137,195 @@ fun WritingArtworkScreen(
                 SaveButton(
                     modifier = Modifier.padding(bottom = 32.dp),
                     onClick = {
-                        // 🔔 [Step 1: 데이터 저장 로직]
-                        // TODO: ViewModel을 통해 현재 입력된 데이터를 서버/DB에 저장
-
-                        // 저장소에 작품을 등록하면, ArtiumNavGraph에서 설명했던 것처럼
-                        // ArchiveScreen과 MyViewedWorksScreen의 상태도 자동으로 갱신됩니다.
-
-                        // 임시 ID (실제로는 저장 후 반환된 ID를 사용)
-                        val newWorkId = 123
-
-                        // 🔔 [Step 2: 네비게이션 이동]
-                        // 저장 성공 후, NavHost에 연결된 콜백을 호출하여 상세 화면으로 이동
-                        onSaveComplete(newWorkId)
-                    })
+                        Log.d("SAVE_FLOW", "🔵 SaveButton clicked")
+                        onSaveClick()
+                    },
+                    enabled = !uiState.writingIsSaving
+                )
             }
         },
         containerColor = ArtiumTheme.colors.white
     ) { innerPadding ->
-        Column(
+
+        // 전체 화면
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // Title 입력 필드
-            TitleBar(
-                value = titleText,
-                onValueChange = { titleText = it }
-            )
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // 이미지, 카테고리, 날짜 Row
-            Row(
+            // 스크롤되는 내용
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+
+                TitleBar(
+                    value = uiState.writingTitle,
+                    onValueChange = onTitleChange
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val selectedWork = uiState.selectableWorks.find {
+                        it.id.toLong() == uiState.writingSelectedWorkId
+                    }
+
+                    PhotoPickerBox(
+                        defaultImageUrl = uiState.writingSelectedThumbnailUrl
+                    )
+
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+
+                        // 버튼을 Box로 감싸 anchor 제공
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp) // ★ anchor 높이를 확실히 확보
+                                .zIndex(10f)
+                        ) {
+                            WorkDropdownButton(
+
+                                selectedOption = uiState.writingSelectedWorkTitle,
+                                expanded = workMenuExpanded,
+                                onExpandChange = { workMenuExpanded = it },
+                                options = uiState.selectableWorks.map {
+                                    "${it.title} (${it.viewDate})"
+                                }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+//                        DateDropdownButton(
+//                            modifier = Modifier.fillMaxWidth(),
+//                            enabled = true,
+//                            options = listOf(uiState.writingSelectedViewDate),
+//                            selectedOption = uiState.writingSelectedViewDate,
+//                            onOptionSelected = {}
+//                        )
+
+                        Text(
+                            text = uiState.writingSelectedViewDate,
+                            style = ArtiumTheme.typography.R_14,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp)
+                                .background(ArtiumTheme.colors.nv80, shape = RoundedCornerShape(8.dp))
+                                .padding(horizontal = 12.dp, vertical = 14.dp)
+                        )
+
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RatingBar(
+                        rating = uiState.writingRating,
+                        onRatingChange = onRatingChange,
+                        modifier = Modifier.padding(start = 5.dp)
+                    )
+
+                    ViewToggleButton(
+                        selectedOption = if (uiState.writingIsPublic) "전체보기" else "나만보기",
+                        onOptionSelected = { selected ->
+                            onPublicToggle(selected == "전체보기")
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                WriteInputBox(
+                    textValue = uiState.writingReview,
+                    onValueChange = onReviewChange
+                )
+            }
+
+
+            DropdownMenu(
+                expanded = workMenuExpanded,
+                onDismissRequest = { workMenuExpanded = false },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .zIndex(999f)
+                    .background(Color.White),
+                offset = DpOffset(0.dp, (-40).dp)
             ) {
-                PhotoPickerBox()
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    // Category Dropdown
-                    WorkDropdownButton(
-                        modifier = Modifier,
-                        options = categories,
-                        selectedOption = selectedCategory,
-                        onOptionSelected = { selectedCategory = it }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    // Date Dropdown
-                    DateDropdownButton(
-                        modifier = Modifier.fillMaxWidth(1f),
-                        enabled = false,
-                        options = dates,
-                        selectedOption = selectedDate,
-                        onOptionSelected = { selectedDate = it }
+                uiState.selectableWorks.forEach { work ->
+                    DropdownMenuItem(
+                        text = { Text("${work.title} (${work.viewDate})") },
+                        onClick = {
+                            Log.d("CLICK", "Item clicked: id=${work.id}")
+                            onWorkSelected(
+                                work.id.toLong(),
+                                work.title,
+                                work.viewDate,
+                                work.thumbnailUrl
+                            )
+                            workMenuExpanded = false
+                        }
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 별점 및 공개 범위
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // 별점
-                RatingBar(
-                    modifier = Modifier
-                        .padding(start = 5.dp),
-                    rating = currentRating,
-                    onRatingChange = { newRating -> currentRating = newRating },
-                    starSize = 10.dp
-                )
-
-                // 공개 범위 버튼
-                ViewToggleButton(
-                    selectedOption = if (isPrivate) "나만보기" else "전체보기",
-                    onOptionSelected = { selectedText ->
-                        // "나만보기"가 선택되었을 때만 true를 할당
-                        isPrivate = (selectedText == "나만보기")
-                    }
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 후기 텍스트 영역
-            WriteInputBox(
-                textValue = reviewText,
-                onValueChange = { reviewText = it }
-            )
         }
     }
 }
 
 
-/* ======================== Previews ======================== */
-
-@Preview(showBackground = true)
-@Composable
-fun PreviewWritingArtworkScreen() {
-
-    WritingArtworkScreen(
-        artworkId = -1, // '작성하기' 모드로 프리뷰
-        onSaveComplete = { newWorkId -> /* 프리뷰에서는 아무것도 하지 않음 */ },
-        onBackClick = { /* 프리뷰에서는 아무것도 하지 않음 */ }
-    )
-
-}
+///* ======================== Preview ======================== */
+//
+//@Preview(showBackground = true)
+//@Composable
+//private fun PreviewWritingArtworkScreen() {
+//    val fakeUiState = ArchiveUiState(
+//        selectableWorks = listOf(
+//            SelectableWorkItemUiModel(
+//                id = 1,
+//                title = "오페라 <토스카>",
+//                viewDate = "2025.01.15"
+//            ),
+//            SelectableWorkItemUiModel(
+//                id = 2,
+//                title = "소목장 박명배 반닫이전",
+//                viewDate = "2025.12.02"
+//            )
+//        ),
+//        writingTitle = "오늘 공연 어땠나요?",
+//        writingReview = "무대 연출이 진짜 좋았어요!",
+//        writingRating = 4.5f,
+//        writingSelectedWorkId = 1L,
+//        writingSelectedWorkTitle = "오페라 <토스카>",
+//        writingSelectedViewDate = "2025.01.15",
+//        writingIsPublic = true
+//    )
+//
+//    ArtiumTheme {
+//        WritingArtworkScreenContent(
+//            uiState = fakeUiState,
+//            onBackClick = {},
+//            onTitleChange = {},
+//            onReviewChange = {},
+//            onRatingChange = {},
+//            onPublicToggle = {},
+//            onWorkSelected = { _, _, _ -> },
+//            onSaveClick = {}
+//        )
+//    }
+//}
