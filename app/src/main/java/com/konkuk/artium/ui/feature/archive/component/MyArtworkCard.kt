@@ -24,19 +24,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.rememberAsyncImagePainter
 import com.konkuk.artium.R
+import com.konkuk.artium.ui.feature.archive.viewmodel.MyWorkItem
 import com.konkuk.artium.ui.theme.ArtiumTheme
 import com.konkuk.artium.ui.theme.figmaShadow
 
 @Composable
 fun MyArtworkCard(
-    modifier: Modifier = Modifier,
-    workId: Int,
-    title: String,
-    date: String,
-    thumbnailRes: Int,
-    // 카드 전체 클릭 시 호출될 콜백 (ID를 받음)
-    onCardClick: (Int) -> Unit = {},
+    item: MyWorkItem,
+    onClick: (Long) -> Unit
 ) {
     val dominantColor = Color(0xFFE0E0E0)
     val shadow = ArtiumTheme.shadows.card
@@ -44,7 +41,7 @@ fun MyArtworkCard(
         modifier = Modifier
             .fillMaxWidth()
                 .figmaShadow(shadow, cornerRadius = 12.dp)
-        .clickable { onCardClick(workId) },
+        .clickable { onClick(item.id) },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = ArtiumTheme.colors.white),
 
@@ -57,28 +54,26 @@ fun MyArtworkCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // 썸네일
+                // 서버 URL 기반 이미지 로딩 (PhotoPickerBox와 동일 로직)
                 Image(
-                    painter = painterResource(id = thumbnailRes),
-                    contentDescription = "Artwork Thumbnail",
+                    painter = rememberAsyncImagePainter(item.thumbnailUrl),
+                    contentDescription = null,
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(10.dp)),
-                    contentScale = ContentScale.Crop// 이미지 채우기
+                    contentScale = ContentScale.Crop
                 )
                 Spacer(modifier = Modifier.width(16.dp))
 
                 // 제목 +날짜
-                Column(
-                    modifier = modifier
-                ) {
+                Column{
                     Text(
-                        text = title,
+                        text = item.title,
                         style = ArtiumTheme.typography.M_16,
                         color = ArtiumTheme.colors.black
                     )
                     Text(
-                        text = date,
+                        text = item.date,
                         style = ArtiumTheme.typography.M_16,
                         color = ArtiumTheme.colors.black
                     )
@@ -87,8 +82,8 @@ fun MyArtworkCard(
             // 오른쪽 버튼
 
             Icon(
-                modifier = modifier
-                    .clickable { onCardClick(workId) },
+                modifier = Modifier
+                    .clickable { onClick(item.id) },
                 painter = painterResource(id = R.drawable.ic_button_arrow_right2),
                 contentDescription = "자세히 보기",
                 tint = Color.Unspecified
@@ -100,12 +95,12 @@ fun MyArtworkCard(
 @Preview
 @Composable
 private fun MyArtworkCardPreview() {
-
-    MyArtworkCard(
-        workId = 0,
-        title = "오페라<토스카>",
-        date = "2025.09.28",
-        thumbnailRes = R.drawable.poster_tosca
-    )
+//
+//    MyArtworkCard(
+//        workId = 0,
+//        title = "오페라<토스카>",
+//        date = "2025.09.28",
+//        thumbnailRes = R.drawable.poster_tosca
+//    )
 
 }
