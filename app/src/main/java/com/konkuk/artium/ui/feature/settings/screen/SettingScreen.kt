@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.konkuk.artium.navigation.ArtiumBottomBar
+import com.konkuk.artium.navigation.Route
 import com.konkuk.artium.ui.feature.settings.component.SettingMenuItem
 import com.konkuk.artium.ui.theme.ArtiumTheme
 import com.konkuk.artium.ui.theme.Brand_BS_Black_24
@@ -32,8 +33,6 @@ import com.konkuk.artium.ui.theme.figmaShadow
 fun SettingScreen(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    onNavigateToProfile: () -> Unit,
-    onNavigateToBookingHistory: () -> Unit
 ) {
     Scaffold(
         modifier = modifier
@@ -84,13 +83,13 @@ fun SettingScreen(
             // 1. 개인정보 메뉴
             SettingMenuItem(
                 text = "개인정보",
-                onClick = onNavigateToProfile
+                onClick = { navController.navigate(Route.WebMyPage.path) }
             )
             Spacer(modifier = modifier.padding(10.dp))
             // 2. 예매내역 메뉴
             SettingMenuItem(
                 text = "예매내역",
-                onClick = onNavigateToBookingHistory
+                onClick = { navController.navigate(Route.WebTicket.path)}
             )
         }
     }
@@ -103,8 +102,6 @@ private fun SettingScreenPreview() {
     ArtiumTheme {
         SettingScreen(
             navController = fakeNavController,
-            onNavigateToProfile = {},
-            onNavigateToBookingHistory = {}
         )
     }
 }
