@@ -1,5 +1,6 @@
 package com.konkuk.artium.ui.feature.archive.component
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -26,40 +27,30 @@ import com.konkuk.artium.R
  */
 @Composable
 fun RatingBar(
-    rating: Float,                  // 평점 값 (0.0 ~ 5.0)
-    onRatingChange: ((Float) -> Unit)? = null, // 🔹 null이면 표시용으로 작동
+    rating: Float,
+    onRatingChange: ((Float) -> Unit)? = null,
     modifier: Modifier = Modifier,
-    starSize: Dp = 10.dp,           // 별 크기
-    tint: Color = Color(0xFFFFD700) // 노란색 (gold)
+    starSize: Dp = 24.dp,
+    tint: Color = Color(0xFFFFD700)
 ) {
     Row(modifier = modifier) {
-        repeat(5) { index ->
-            val starNumber = index + 1
-            val starRes = when {
-                rating >= index + 1 -> R.drawable.ic_star_filled   // 꽉 찬 별
-                rating >= starNumber - 0.5f -> R.drawable.ic_star_half         // 반쪽 별
-                else -> R.drawable.ic_star_unfilled                // 빈 별
+        (1..5).forEach { starIndex ->
+            val icon = when {
+                rating >= starIndex -> R.drawable.ic_star_filled
+                rating >= starIndex - 0.5f -> R.drawable.ic_star_half
+                else -> R.drawable.ic_star_unfilled
             }
-            val iconModifier = if (onRatingChange != null) {
-                Modifier
-                    .size(starSize)
-                    .clickable {
-                        // 같은 별을 다시 누르면 취소 (0점으로)
-                        if (rating == starNumber.toFloat()) {
-                            onRatingChange(0f)
-                        } else {
-                            onRatingChange(starNumber.toFloat())
-                        }
-                    }
-            } else {
-                Modifier.size(starSize) //클릭 불가 (표시 전용)
-            }
+            Log.d("STAR_DEBUG", "rating=$rating index=$starIndex icon=$icon")
 
             Icon(
-                painter = painterResource(id = starRes),
-                contentDescription = "별점",
-                tint = tint,
-                modifier = iconModifier
+                painter = painterResource(id = icon),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .size(starSize)
+                    .clickable(enabled = onRatingChange != null) {
+                        onRatingChange?.invoke(starIndex.toFloat())
+                    }
             )
         }
     }
