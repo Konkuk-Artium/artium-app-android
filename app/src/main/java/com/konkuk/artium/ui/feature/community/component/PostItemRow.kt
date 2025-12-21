@@ -68,18 +68,18 @@ fun PostItemRow(
 
         // 2. 좋아요 (오른쪽 영역, 선택 사항)
         if (likeCount != null) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_like),
-                contentDescription = "좋아요",
-                modifier = Modifier.padding(start = 16.dp),
-                tint = Color.Unspecified
-            )
-            Text(
-                text = if (likeCount == 0) "-" else likeCount.toString(),
-                style = ArtiumTheme.typography.SB_14,
-                color = ArtiumTheme.colors.black,
-                modifier = Modifier.padding(start = 4.dp)
-            )
+//            Icon(
+//                painter = painterResource(id = R.drawable.ic_like),
+//                contentDescription = "좋아요",
+//                modifier = Modifier.padding(start = 16.dp),
+//                tint = Color.Unspecified
+//            )
+//            Text(
+//                text = if (likeCount == 0) "-" else likeCount.toString(),
+//                style = ArtiumTheme.typography.SB_14,
+//                color = ArtiumTheme.colors.black,
+//                modifier = Modifier.padding(start = 4.dp)
+//            )
         }
 
         // 3. 댓글 (오른쪽 영역)
