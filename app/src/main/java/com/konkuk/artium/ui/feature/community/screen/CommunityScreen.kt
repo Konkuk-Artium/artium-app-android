@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +39,10 @@ import com.konkuk.artium.ui.feature.community.viewmodel.CommunityViewModel
 import com.konkuk.artium.ui.feature.community.viewmodel.safeDashboardGet
 import com.konkuk.artium.ui.theme.ArtiumTheme
 import com.konkuk.artium.ui.theme.Brand_BS_Black_24
+fun generatePreviewText(title: String?): String {
+    if (title.isNullOrBlank()) return ""
+    return if (title.length > 15) title.take(15) + "..." else title
+}
 
 @Composable
 fun CommunityScreen(
@@ -51,7 +58,7 @@ fun CommunityScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     // 화면이 처음 로드될 때 대시보드 데이터 로드
-    LaunchedEffect(true) {
+    LaunchedEffect(Unit) {
         viewModel.loadDashboard()
     }
     LaunchedEffect(tab) {
@@ -98,19 +105,22 @@ fun CommunityScreen(
 
         Column(
             modifier = Modifier
-                .padding(innerPadding)
+                .fillMaxSize()                // ① 전체 화면 확보
+                .padding(innerPadding)        // ② 상단/하단 bar 회피
         ) {
             CommunityArchiveToggle(
                 selectedTabIndex = tab,
                 onTabSelected = { tab = it }
             )
+            if (tab == 0) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .background(Color(0xFFF2F2F2))
+                        .padding(10.dp),
+                ) {
 
-            Column(
-                modifier = Modifier
-                    .background(Color(0xFFF2F2F2))
-                    .padding(10.dp),
-            ) {
-                if (tab == 0) {
                     //val dashboardData = uiState.dashboardData
                     val popularItems = uiState.popularList
                     val qnaItems = uiState.qnaList
@@ -118,7 +128,10 @@ fun CommunityScreen(
 
                     Log.d("FREE_LIST_UI", "freeList size = ${uiState.freeList.size}")
                     freeItems.forEachIndexed { idx, item ->
-                        Log.d("FREE_LIST_UI", "[$idx] title='${item.title}', like=${item.likeCount}")
+                        Log.d(
+                            "FREE_LIST_UI",
+                            "[$idx] title='${item.title}', like=${item.likeCount}"
+                        )
                     }
 
                     val isFreeEmpty = freeItems.isEmpty()
@@ -142,11 +155,11 @@ fun CommunityScreen(
                     val qnaPost2 = qnaItems.safeDashboardGet(1)
                     QnaCard(
                         post1Title = qnaPost1?.title ?: "",
-                        post1Content = if (qnaPost1?.title.isNullOrEmpty()) "" else "질문 내용 미리보기...",
+                        post1Content ="해당 질문에 대한 의견을 나눠주세요",
                         post1Comment = qnaPost1?.commentCount ?: 0,
 
                         post2Title = qnaPost2?.title ?: "",
-                        post2Content = if (qnaPost2?.title.isNullOrEmpty()) "" else "질문 내용 미리보기...",
+                        post2Content = "질문의 상세 내용을 확인해보세요",
                         post2Comment = qnaPost2?.commentCount ?: 0,
 
                         onArrowClick = onNavigateToQnaList
@@ -158,11 +171,17 @@ fun CommunityScreen(
                         freeList = uiState.freeList,
                         onMoreClick = onNavigateToFreeList
                     )
-                } else {
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                ) {
                     ArchiveExploreGrid(
                         items = uiState.exploreList,
-                        onNavigateToDetail = { id ->
-                            // TODO: 상세 페이지 이동
+                        onNavigateToDetail = { archiveId ->
+                            navController.navigate("archive_detail/$archiveId")
                         }
                     )
                 }
