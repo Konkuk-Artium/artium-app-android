@@ -62,5 +62,6 @@ data class ExploreArchiveDto(
 data class ExploreArchiveResponse(
     val success: Boolean,
     val error: String?,
-    val data: List<ExploreArchiveDto>
+    val data: List<ExploreArchiveDto>,
+    val message: String?
 )
