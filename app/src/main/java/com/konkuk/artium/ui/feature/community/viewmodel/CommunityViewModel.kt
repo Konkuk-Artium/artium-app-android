@@ -30,6 +30,7 @@ class CommunityViewModel @Inject constructor(
     // ----------------------------------------------------
     private val _uiState = MutableStateFlow(CommunityUiState())
     val uiState = _uiState.asStateFlow()
+    private var currentPostId: Int = 0
 
     private val _qnaUiState = MutableStateFlow(QnaListUiState())
     val qnaUiState: StateFlow<QnaListUiState> = _qnaUiState.asStateFlow()
@@ -54,20 +55,49 @@ class CommunityViewModel @Inject constructor(
     // ----------------------------------------------------
     private val _freePosts = MutableStateFlow<List<CommunityItemUiModel>>(emptyList())
     val freePosts: StateFlow<List<CommunityItemUiModel>> = _freePosts.asStateFlow()
+    /** ❤️ 좋아요 토글 (UI에서만 반영) */
+    fun toggleLike(postId: Int) {
+        // _freePosts 는 MutableStateFlow<List<CommunityItemUiModel>>
+        _freePosts.update { currentList ->
+            // map을 써서 "새로운 리스트"로 교체해줘야
+            // Compose가 "아 상태 바뀌었네?" 하고 다시 그림
+            currentList.map { post ->
+                if (post.id == postId) {
+                    // null이면 0으로 시작하게 처리
+                    val currentLike = post.likeCount ?: 0
+
+                    // copy() : data class에서 일부 필드만 바꿔서 "새 객체" 만드는 문법
+                    post.copy(likeCount = currentLike + 1)
+                } else {
+                    // 다른 게시글은 그대로 유지
+                    post
+                }
+            }
+        }
+    }
 
     // ----------------------------------------------------
     // 5. 데이터 로딩 및 작성 로직
     // ----------------------------------------------------
+    fun generatePreviewText(title: String): String {
+        return when {
+            title.length > 15 -> title.take(15) + "..."
+            else -> title
+        }
+    }
 
     fun loadExploreArchives() {
         viewModelScope.launch {
             try {
                 val items = repo.getExploreArchives()
+                Log.d("EXPLORE_DEBUG", "items = $items")
+
                 _uiState.update {
                     it.copy(exploreList = items)
                 }
+
             } catch (e: Exception) {
-                Log.e("COMMUNITY_VM", "Explore 불러오기 실패: ${e.message}")
+                Log.e("EXPLORE_DEBUG", "Error: ${e.message}")
             }
         }
     }
@@ -129,7 +159,10 @@ class CommunityViewModel @Inject constructor(
                     }
                     .take(3)
                     .map {
-                        Log.d("FREE_DEBUG_SORT", "id=${it.id}, like=${it.like_count}, title=${it.title}")
+                        Log.d(
+                            "FREE_DEBUG_SORT",
+                            "id=${it.id}, like=${it.like_count}, title=${it.title}"
+                        )
                         DashboardItemUiModel(
                             id = it.id ?: 0,
                             title = it.title.orEmpty(),
@@ -305,6 +338,7 @@ class CommunityViewModel @Inject constructor(
 
     /** 🔍 상세 조회 (FreeDetailViewModel 기능 통합) */
     fun loadDetail(postId: Int) {
+        currentPostId = postId
         viewModelScope.launch {
             // 1. 현재 사용자 ID를 Repo/TokenManager 등에서 가져와야 합니다.
             val currentUserId = repo.getTokenManager().getUserId() ?: ""
@@ -338,7 +372,22 @@ class CommunityViewModel @Inject constructor(
                 }
         }
     }
-
+// 게시글 삭제
+    fun deletePost(
+        postId: Int,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                repo.delete(postId)
+            }.onSuccess {
+                onSuccess()
+            }.onFailure { e ->
+                onError(e.message ?: "게시글 삭제 실패")
+            }
+        }
+    }
 
     /** 💬 댓글 작성 후 상세 게시글 새로고침 (최종 확인) */
     fun writeComment(postId: Int, content: String) {
@@ -371,28 +420,20 @@ class CommunityViewModel @Inject constructor(
 
     /** 🗑️ 댓글 삭제 후 상세 게시글 새로고침 */
     fun deleteComment(commentId: Int) {
-        // 현재 상세 게시글 ID를 가져옵니다. (loadDetail에서 사용)
-        // PostDetailUiState의 id 필드를 사용하거나, Navigation argument를 사용해야 합니다.
-        // ViewModel의 _detail 상태에서 현재 postId를 가져옵니다.
-        val currentPostId = _detail.value.id
-
+        Log.d("COMMENT_DELETE", "삭제 요청: commentId=$commentId")
         if (currentPostId == 0) {
-            Log.e("COMMENT_DELETE", "게시글 ID가 유효하지 않아 삭제를 진행할 수 없습니다.")
-
+            Log.e("COMMENT_DELETE", "게시글 ID가 유효하지 않습니다.")
             return
         }
 
         viewModelScope.launch {
             runCatching {
-                // Repository에 삭제 API 호출 (deleteComment 함수가 있다고 가정)
-                // Repository 함수는 일반적으로 ID를 Long 타입으로 받으므로 변환합니다.
                 repo.deleteComment(commentId.toLong())
-                loadDetail(currentPostId)
+            }.onSuccess {
+                loadDetail(currentPostId) // 🔥 삭제 후 갱신
+            }.onFailure {
+                Log.e("COMMENT_DELETE", "댓글 삭제 실패", it)
             }
-                .onFailure { e ->
-                    Log.e("COMMENT_DELETE", "댓글 삭제 실패", e)
-                    // TODO: UI에 에러를 알리는 로직 추가
-                }
         }
     }
 }
