@@ -1,8 +1,6 @@
-package com.konkuk.artium.ui.feature.community.free
+package com.konkuk.artium.ui.feature.community.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,11 +31,14 @@ fun FreeScreen(
 ) {
     val viewModel: CommunityViewModel = hiltViewModel()
 
+//    LaunchedEffect(Unit) {
+//        viewModel.loadFreeList() // 통합된 함수 호출
+//    }
     LaunchedEffect(Unit) {
-        viewModel.load()
+        viewModel.loadFreeListFull()
     }
 
-    val state = viewModel.uiState.collectAsState().value
+    val freePostsList by viewModel.freePosts.collectAsState()
 
     Scaffold(
         topBar = {
@@ -64,39 +66,26 @@ fun FreeScreen(
         ) {
 
             // 로딩 UI
-            if (state.isLoading) {
+            if (freePostsList.isEmpty()) {
                 item {
-                    androidx.compose.material3.Text(
-                        "로딩 중...",
-                        modifier = Modifier.padding(20.dp)
-                    )
+                    // 로딩/Empty View 처리
+                    androidx.compose.material3.Text("게시글이 없거나 로딩 중입니다.", modifier = Modifier.padding(20.dp))
                 }
-            }
-
-            // 에러 UI
-            state.error?.let { errorMsg ->
-                item {
-                    androidx.compose.material3.Text(
-                        "에러: $errorMsg",
-                        color = Color.Red,
-                        modifier = Modifier.padding(20.dp)
-                    )
-                }
-            }
-
-            // 실제 서버 데이터 목록 표시
-            items(state.posts) { post ->
-                Column(
-                    modifier = Modifier.border(0.dp, Color.Transparent)
-                ) {
+            } else {
+                items(freePostsList) { post ->
                     QnaFreePostItem(
                         title = post.title,
                         timeAgo = post.createdAt,
-                        author = post.category,     // 서버 데이터 구조에 따라 수정 가능
-                        likeCount = 0,              // 서버에 like 없으면 0
+                        author = post.author,   // author 필드 사용
+
+                        likeCount = post.likeCount, // DTO/UI Model에 likeCount 필드가 있어야 함
                         commentCount = post.commentCount,
-                        showLike = false,
-                        onClick = { onPostClick(post.id) }
+                        showLike = true,
+                        onPostClick = { onPostClick(post.id) },
+                        // 좋아요 클릭 → ViewModel 내부 값 변경
+                        onLikeClick = {
+                            viewModel.toggleLike(post.id)
+                        }
                     )
                     Divider(
                         color = ArtiumTheme.colors.nv80,
