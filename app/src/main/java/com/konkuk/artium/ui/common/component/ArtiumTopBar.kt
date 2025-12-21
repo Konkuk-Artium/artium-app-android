@@ -21,8 +21,9 @@ import com.konkuk.artium.ui.theme.Brand_BS_Black_24
 @Composable
 fun ArtiumTopBar(
     title: String = "Artium",
-    actionText: String,
-    onActionClick: () -> Unit
+    actionText: String? = null,            // 기존 버튼도 사용 가능
+    onActionClick: (() -> Unit)? = null,
+    actionSlot: (@Composable () -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -42,11 +43,18 @@ fun ArtiumTopBar(
                 style = Brand_BS_Black_24,
                 color = ArtiumTheme.colors.primary
             )
-            ActionButton(
-                text = actionText,
-                onClick = onActionClick
-            )
+
+            // -----------------------------
+            // ⭐ Action 영역 (텍스트 or 아이콘)
+            // -----------------------------
+            when {
+                actionSlot != null -> actionSlot()
+                actionText != null && onActionClick != null -> {
+                    ActionButton(text = actionText, onClick = onActionClick)
+                }
+            }
         }
+
         Divider(modifier = Modifier, thickness = 1.dp, color = ArtiumTheme.colors.nv80)
     }
 }
