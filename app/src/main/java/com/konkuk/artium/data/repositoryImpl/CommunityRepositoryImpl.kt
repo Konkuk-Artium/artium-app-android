@@ -1,5 +1,6 @@
 package com.konkuk.artium.data.repositoryImpl
 
+import android.util.Log
 import com.konkuk.artium.data.api.CommunityService
 import com.konkuk.artium.data.di.TokenManager
 import com.konkuk.artium.data.dto.mapper.toDashboardUiModel
@@ -7,7 +8,7 @@ import com.konkuk.artium.data.dto.mapper.toUiModel
 import com.konkuk.artium.data.dto.request.CommentWriteRequestDto
 import com.konkuk.artium.data.dto.request.CommunityEditRequestDto
 import com.konkuk.artium.data.dto.request.CommunityPostRequestDto
-import com.konkuk.artium.data.dto.response.CommentResponseDto
+import com.konkuk.artium.data.dto.response.CommentWriteData
 import com.konkuk.artium.data.dto.response.CommunityDetailResponseDto
 import com.konkuk.artium.data.dto.response.CommunityItemDto
 import com.konkuk.artium.data.dto.response.CommunityListResponseDto
@@ -41,7 +42,10 @@ class CommunityRepositoryImpl @Inject constructor(
     }
     override suspend fun getExploreArchives(): List<ExploreArchiveItem> {
         val response = service.getExploreArchives()
-        return response.data.map { it.toUiModel() }
+        Log.d("API_CHECK", "API result: ${response.data}")
+        return response.data.map {
+            Log.d("MAP_CALL", "Mapping: $it")
+            it.toUiModel() }
     }
 
     // Q&A 목록 구현
@@ -83,16 +87,24 @@ class CommunityRepositoryImpl @Inject constructor(
         service.delete(id)
     }
 
-    override suspend fun writeComment(id: Long, content: String): CommentResponseDto {
+    override suspend fun writeComment(id: Long, content: String): CommentWriteData {
         val response = service.writeComment(
             id,
             CommentWriteRequestDto(content)
         )
-        return response.data ?: throw Exception("댓글 작성 실패")
+
+        return response.data
     }
 
     override suspend fun deleteComment(commentId: Long) {
-        service.deleteComment(commentId)
+        val response = service.deleteComment(commentId)
+
+        if (response.success.not()) {
+            throw Exception(response.error ?: "댓글 삭제 실패")
+        }
+
+        Log.d("COMMENT_DELETE", "삭제 성공: ${response.data?.message}")
     }
+
     override fun getTokenManager(): TokenManager = tokenManager
 }
