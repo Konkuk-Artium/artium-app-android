@@ -3,7 +3,7 @@ package com.konkuk.artium.data.repository
 import com.konkuk.artium.data.di.TokenManager
 import com.konkuk.artium.data.dto.request.CommunityEditRequestDto
 import com.konkuk.artium.data.dto.request.CommunityPostRequestDto
-import com.konkuk.artium.data.dto.response.CommentResponseDto
+import com.konkuk.artium.data.dto.response.CommentWriteData
 import com.konkuk.artium.data.dto.response.CommunityDetailResponseDto
 import com.konkuk.artium.data.dto.response.CommunityItemDto
 import com.konkuk.artium.data.dto.response.CommunityListResponseDto
@@ -26,7 +26,9 @@ interface CommunityRepository {
 
     // 자유게시판 목록 조회
     suspend fun getFreeList(page: Int = 1, limit: Int = 20): CommunityListResponseDto
-    suspend fun writeComment(id: Long, content: String): CommentResponseDto
+    suspend fun writeComment(id: Long, content: String): CommentWriteData
+
+
     suspend fun deleteComment(commentId: Long)
 }
 
