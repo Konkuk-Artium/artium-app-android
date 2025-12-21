@@ -16,12 +16,14 @@ import com.konkuk.artium.ui.theme.ArtiumTheme
 fun SaveButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
+    enabled: Boolean = true,
 ) {
     Button(
         modifier = modifier
             .fillMaxWidth()
             .height(50.dp),
         onClick = onClick,
+        enabled = enabled,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = ArtiumTheme.colors.s40,

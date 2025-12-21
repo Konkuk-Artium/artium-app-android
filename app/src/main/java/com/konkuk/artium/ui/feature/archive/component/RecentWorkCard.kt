@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.rememberAsyncImagePainter
 import com.konkuk.artium.R
 import com.konkuk.artium.ui.theme.ArtiumTheme
 import com.konkuk.artium.ui.theme.figmaShadow
@@ -36,25 +37,19 @@ import com.konkuk.artium.ui.theme.figmaShadow
 fun RecentWorkCard(
     modifier: Modifier = Modifier,
     title: String,
-    //posterResId: Int,
     imageUrl: String,
-    rating: Float,
+    //rating: Float,
     index: Int = 0,
     onCardClick: () -> Unit,
     onArrowClick: () -> Unit
 ) {
-    val mockList = listOf(
-        R.drawable.poster_tosca,
-        R.drawable.poster_isabelledeganny,
-        R.drawable.poster_lifeofpi,
-    )
+
 //    val gradientColors = listOf(
 //        Color(0xFFFF6B6B), // 시작색 (포스터의 메인 톤)
 //        Color(0xFF1E1E1E)  // 끝색 (어두운 톤)
 //    )
     //val dominantColor = extractDominantColor(posterResId)
 // TODO: 제목길이 ... 줄이기
-    val posterResId = mockList.getOrNull(index % mockList.size) ?: R.drawable.poster_tosca
     val dominantColor = Color(0xFFE0E0E0)
     val shadow = ArtiumTheme.shadows.card
     Box(
@@ -66,12 +61,12 @@ fun RecentWorkCard(
         contentAlignment = Alignment.BottomCenter
     ) {
         // 🔹 Composable context 내에서 직접 painterResource 호출
-        val painter = painterResource(id = posterResId)
+        // val painter = painterResource(id = posterResId)
 
 
         // 포스터 이미지
         Image(
-            painter = painter,
+            painter = rememberAsyncImagePainter(imageUrl),
             contentDescription = title,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
@@ -125,11 +120,11 @@ fun RecentWorkCard(
                         )
                     }
 
-                    RatingBar(
-                        rating = rating,
-                        onRatingChange = null,
-                        tint = Color.Unspecified
-                    ) // TODO: 사용자가 입력한 별점이 표시 되도록 하기
+//                    RatingBar(
+//                        rating = rating,
+//                        onRatingChange = null,
+//                        tint = Color.Unspecified
+//                    ) // TODO: 사용자가 입력한 별점이 표시 되도록 하기
 
                 }
 
@@ -155,7 +150,7 @@ private fun RecentWorkCard() {
         RecentWorkCard(
             title = "오페라<토스카>",
             imageUrl = "",
-            rating = 4f,
+            //rating = 4f,
             onCardClick = {},
             onArrowClick = {}
         )

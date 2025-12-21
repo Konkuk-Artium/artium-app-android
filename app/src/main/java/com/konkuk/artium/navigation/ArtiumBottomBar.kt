@@ -75,7 +75,7 @@ fun ArtiumBottomBar(
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewBottomBar() {
+fun PreviewArtiumBottomBar() {
     MaterialTheme {
         // 프리뷰는 NavController 필요 X → 더미 사용
         // 실제 앱에서는 NavGraph에서 NavController 넣어줌

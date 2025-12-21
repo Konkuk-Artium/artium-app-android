@@ -1,44 +1,60 @@
 package com.konkuk.artium.ui.feature.archive.viewmodel
 
-import com.konkuk.artium.ui.feature.archive.component.RecentWorkItem
-
 /**
- * Archive 화면 전체 상태를 표현하는 데이터 클래스
+ * 아카이브 전체 기능을 하나의 화면 상태(UiState)로 통합한 모델
+ * - 목록
+ * - 상세
+ * - 글쓰기/수정
  */
 data class ArchiveUiState(
 
-    // 최근에 본 작품 리스트
-    val recentWorks: List<RecentWorkItem> = emptyList(),
+    // ------------------------------
+    // 🔹 공통 상태
+    // ------------------------------
+    val isLoading: Boolean = false,
+    val error: String? = null,
 
-    // 내가 저장한 작품(아카이브) 리스트
+    // ------------------------------
+    // 🔹 1) 목록 화면 상태
+    // ------------------------------
+    val recentWorks: List<RecentWorkItem> = emptyList(),
     val myWorks: List<MyWorkItem> = emptyList(),
 
-    // 지금 서버에서 데이터를 불러오는 중인지?
-    val isLoading: Boolean = false,
+    // ------------------------------
+    // 🔹 2) 상세 화면 상태
+    // ------------------------------
+    val detail: MyArtworkDetailUiState = MyArtworkDetailUiState(),
 
-    // API 실패 시 보여줄 에러 메시지
-    val errorMessage: String? = null,
+    // ------------------------------
+    // 🔹 3) 글쓰기 / 수정 화면 상태
+    // ------------------------------
+    val selectableWorks: List<SelectableWorkItemUiModel> = emptyList(),
+    val writingTitle: String = "",
+    val writingSelectedWorkId: Long? = null,
+    val writingSelectedWorkTitle: String = "작품 선택",
+    val writingSelectedViewDate: String = "날짜 선택",
+    val writingRating: Float = 0f,
+    val writingReview: String = "",
+    val writingIsPublic: Boolean = true,
+    val writingIsSaving: Boolean = false,
+    // thumbnail 추가
+    val writingSelectedThumbnailUrl: String = "",
+    val editingWorkId: Int = -1,
 )
-/**
- * UI에서 '최근 본 작품'을 표시하기 위한 전용 데이터 모델
- */
+
 data class RecentWorkItem(
-    val id: Long = 0L,       // 작품 ID
-    val title: String = "",  // 제목
+    val id: Long = 0L,
+    val title: String = "",
     val imageUrl: String = "",
-    val rating: Float = 0f,  // 별점
+    val rating: Float = 0f
 )
 
-/**
- * UI에서 '내가 저장한 작품(아카이브)'을 표시하기 위한 모델
- * MyArtworkList, MyArtworkCard 등에서 사용됨
- */
 data class MyWorkItem(
     val id: Long = 0L,
     val title: String = "",
     val thumbnailUrl: String = "",
-    val date: String = "",     // 관람 날짜
-    val rating: Float = 0f,
+    val date: String = "",
+    val rating: Float = 0f
 )
 
 data class MyArtworkDetailUiState(
@@ -49,7 +65,13 @@ data class MyArtworkDetailUiState(
     val rating: Float = 0f,
     val images: List<String> = emptyList(),
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val thumbnail: String = ""
 )
 
-
+data class SelectableWorkItemUiModel(
+    val id: Int,
+    val title: String,
+    val viewDate: String,
+    val thumbnailUrl: String = ""
+)

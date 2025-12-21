@@ -1,6 +1,24 @@
 package com.konkuk.artium.data.dto.response
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
+
+
+@Serializable
+data class DiaryAllResponseDto(
+    @SerializedName("items") val items: List<DiaryItemDto>
+)
+
+@Serializable
+data class DiaryItemDto(
+    @SerializedName("diary_id") val diaryId: Int,
+    @SerializedName("product_id") val productId: Int,
+    @SerializedName("title") val title: String,
+    @SerializedName("view_date") val viewDate: String,
+    @SerializedName("thumbnail") val thumbnail: String,
+    @SerializedName("rating") val rating: Int
+)
+
 
 // [1] 화면에서 쓸 데이터 (UI Model)
 data class ArchiveResponseDto(

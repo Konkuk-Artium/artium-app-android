@@ -33,6 +33,7 @@ import com.konkuk.artium.ui.theme.ArtiumTheme
 @Composable
 fun PhotoPickerBox(
     modifier: Modifier = Modifier,
+    defaultImageUrl: String? = null,
     onImageSelected: (Uri?) -> Unit = {}
 ) {
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
@@ -65,26 +66,32 @@ fun PhotoPickerBox(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (selectedImageUri != null) {
-            //사용자가 이미지를 선택한 경우-> 미리보기 표시
-            Image(
-                painter = rememberAsyncImagePainter(selectedImageUri),
-                contentDescription = "선택된 이미지",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            // 선택전
-            Icon(
-                painter = painterResource(id = R.drawable.ic_photopicker),
-                contentDescription = "사진 추가",
-                tint = Color.Unspecified
-            )
+        when {
+            selectedImageUri != null -> {
+                Image(
+                    painter = rememberAsyncImagePainter(selectedImageUri),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            !defaultImageUrl.isNullOrEmpty() -> {
+                Image(
+                    painter = rememberAsyncImagePainter(defaultImageUrl),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            else -> {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_photopicker),
+                    contentDescription = null,
+                    tint = Color.Unspecified
+                )
+            }
         }
     }
-
 }
 
 @Preview(showBackground = true)
