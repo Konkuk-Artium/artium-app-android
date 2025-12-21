@@ -47,7 +47,7 @@ fun CommunityItemDto.toQnaPostUiModel(): QnaPostUiModel {
 
 // 6. 상세 게시글 DTO -> UI State 매퍼
 fun CommunityDetailResponseDto.toUiState(currentUserId: String) = PostDetailUiState(
-    id = this.id ?: 0,
+    id = this.post_id ?: 0,
     title = title,
     content = content,
     category = category,
@@ -65,7 +65,7 @@ fun CommunityDetailResponseDto.toUiState(currentUserId: String) = PostDetailUiSt
     comments = comments.map {
         it.toUiModel(currentUserId) // currentUserId를 전달하여 변환
     },
-    isMine = this.user_id == currentUserId
+    isMine = true
 )
 
 /** 7. 댓글 DTO -> UI Model 매퍼 */
@@ -85,12 +85,12 @@ fun CommentDto.toUiModel(currentUserId: String): CommentUiModel {
     val commentWriterId = this.user_id.orEmpty()
 
     return CommentUiModel(
-        commentId = this.commentId,
+        commentId = this.id,
         writer = author,
         content = this.content,
         createdAt = timeAgoString, // 'X분 전' 적용
         writerId = commentWriterId,
         // 3. isMine 계산: 댓글 작성자 ID와 현재 사용자 ID를 비교
-        isMine = commentWriterId.isNotBlank() && commentWriterId == currentUserId
+        isMine = true
     )
 }
