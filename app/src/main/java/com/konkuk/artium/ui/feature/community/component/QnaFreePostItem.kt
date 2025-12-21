@@ -29,7 +29,7 @@ import com.konkuk.artium.ui.theme.ArtiumTheme
  * @param author "익명" 또는 닉네임
  * @param likeCount 좋아요 개수
  * @param commentCount 댓글 개수
- * @param onClick 아이템 클릭 시 이벤트
+ * @param onPostClick 아이템 클릭 시 이벤트
  */
 @Composable
 fun QnaFreePostItem(
@@ -40,12 +40,13 @@ fun QnaFreePostItem(
     likeCount: Int? = null,   // 좋아요 null이면 숨김
     commentCount: Int, // 댓글 null이면 숨김
     showLike: Boolean = false,
-    onClick: () -> Unit = {}
+    onPostClick: () -> Unit = {},
+    onLikeClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .clickable { onPostClick() }
             .padding(10.dp)
     ) {
 
@@ -71,10 +72,15 @@ fun QnaFreePostItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+
+                val displayTime = if (timeAgo.isBlank()) "날짜 없음" else timeAgo
+                val displayAuthor = if (author.isBlank()) "익명" else author
+
                 Text(
-                    text = "$timeAgo  |  $author",
+                    text = "$displayTime  |  $displayAuthor",
                     style = ArtiumTheme.typography.R_14,
-                    color = ArtiumTheme.colors.nv60
+                    color = Color.Black
+
                 )
             }
 
@@ -87,11 +93,14 @@ fun QnaFreePostItem(
             ) {
                 // 좋아요 아이콘 + 숫자
                 Row(
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // ⭐ 좋아요는 showLike == true 일 때만 보여줌
                     if (showLike) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable { onLikeClick() }
+                        ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_like),
                                 contentDescription = "좋아요",

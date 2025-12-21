@@ -83,7 +83,7 @@ fun CommentInputBar(
             painter = painterResource(id = R.drawable.ic_post), // 삭제 아이콘 필요
             contentDescription = "댓글 등록",
             modifier = Modifier
-                .clickable { },
+                .clickable { onSend() },
             tint = Color.Unspecified
         )
     }

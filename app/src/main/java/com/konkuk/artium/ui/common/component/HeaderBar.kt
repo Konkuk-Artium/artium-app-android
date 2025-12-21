@@ -2,10 +2,8 @@ package com.konkuk.artium.ui.common.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,10 +33,8 @@ fun HeaderBar(
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
     title: String,
-    // 스타일과 컬러를 덧씌울 수 있는 파라미터 추가
     titleStyle: TextStyle = ArtiumTheme.typography.SB_16,
     titleColor: Color = ArtiumTheme.colors.s40,
-    // ⭐ 오른쪽 컴포넌트(글쓰기 버튼 등)를 전달 받을 수 있도록 구성
     rightContent: (@Composable () -> Unit)? = null
 ) {
     Column(
@@ -46,35 +42,48 @@ fun HeaderBar(
             .fillMaxWidth()
             .background(ArtiumTheme.colors.white)
     ) {
-        Row(
-            modifier = modifier
+
+        // Box를 쓰면 중앙정렬 + 좌우 아이콘 배치가 가능함
+        Box(
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
+            // 1. 왼쪽 뒤로가기 버튼
             Icon(
-                modifier = Modifier
-                    .clickable { onBackClick() },
                 painter = painterResource(id = R.drawable.ic_button_arrow_back),
                 contentDescription = "뒤로가기",
                 tint = Color.Unspecified,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(24.dp)
+                    .clickable { onBackClick() }
             )
+
+            // 2. 제목은 항상 화면 정중앙 위치
             Text(
                 text = title,
                 style = titleStyle,
-                color = titleColor
+                color = titleColor,
+                modifier = Modifier.align(Alignment.Center)
             )
-            // 오른쪽: rightContent가 있으면 표시, 없으면 빈 박스
-            if (rightContent != null) {
-                rightContent()
-            } else {
-                // 비어있으면 크기 맞추기 위한 더미
-                Spacer(modifier = Modifier.size(24.dp))
-            }
 
+            // 3. 오른쪽 아이콘(수정 버튼 등)
+            if (rightContent != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                ) {
+                    rightContent()
+                }
+            }
         }
-        Divider(modifier = Modifier, thickness = 1.dp, color = ArtiumTheme.colors.nv80)
+
+        Divider(
+            modifier = Modifier.fillMaxWidth(),
+            thickness = 1.dp,
+            color = ArtiumTheme.colors.nv80
+        )
     }
 }
 
