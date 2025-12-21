@@ -1,7 +1,10 @@
 package com.konkuk.artium.navigation
 
-import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -13,9 +16,14 @@ import com.konkuk.artium.ui.feature.archive.screen.ArchiveScreen
 import com.konkuk.artium.ui.feature.archive.screen.MyArtWorkDetailScreen
 import com.konkuk.artium.ui.feature.archive.screen.MyViewedWorksScreen
 import com.konkuk.artium.ui.feature.archive.screen.WritingArtworkScreen
-import com.konkuk.artium.ui.feature.community.screen.ArchiveExploreDetailScreen
+import com.konkuk.artium.ui.feature.archive.viewmodel.ArchiveViewModel
 import com.konkuk.artium.ui.feature.community.screen.CommunityScreen
-import com.konkuk.artium.ui.feature.community.screen.FreeDetailScreen
+import com.konkuk.artium.ui.feature.community.screen.FreeBoardWritingScreen
+import com.konkuk.artium.ui.feature.community.screen.FreeScreen
+import com.konkuk.artium.ui.feature.community.screen.QnaDetailScreen
+import com.konkuk.artium.ui.feature.community.screen.QnaScreen
+import com.konkuk.artium.ui.feature.community.screen.QnaWritingScreen
+import com.konkuk.artium.ui.feature.settings.screen.SettingWebViewScreen
 import com.konkuk.artium.ui.feature.store.TicketsWebViewScreen
 
 @Composable
@@ -23,85 +31,122 @@ fun NavGraph(
     navController: NavHostController,
     start: Route = Route.WebSignIn
 ) {
-    val dataUrl = BuildConfig.DATA_URL
     val frontUrl = BuildConfig.FRONT_BASE_URL
-
+    val tokenViewModel: TokenViewModel = hiltViewModel()
+    val sharedArchiveVM: ArchiveViewModel = hiltViewModel()
     NavHost(navController = navController, startDestination = Route.WebSignIn.path) {
 
-        // 🔐 로그인 (AUTH 서버)
+        // 🔐 로그인 화면
         composable(Route.WebSignIn.path) {
             ArtiumWebView(
-                url = "${frontUrl}/signin",
+                url = "$frontUrl/signin",
+                tokenManager = tokenViewModel.tokenManager,
                 onLoginSuccess = {
-                    navController.navigate(Route.Archive.path) {
-                        popUpTo(Route.WebSignIn.path) { inclusive = true }
-                    }
-                }
+                    navController.navigate(Route.Archive.path)
+                },
+                onWebViewCreated = {}
+
             )
         }
 
-
-//        // 🔐 회원가입 (AUTH 서버)
-//        composable(Route.WebSignUp.path) {
-//            ArtiumWebView(url = "${frontUrl}/signup")
-//        }
-
-        // 🟦 티켓 (DATA 서버)
+        // 🎟 티켓 화면 (구매 후 selectableWorks로 전달)
         composable(Route.WebTicket.path) {
             TicketsWebViewScreen(
-                // 🔥 중요: 5101번 말고 3000번(authUrl) 뒤에 엔드포인트 붙이기!
-                url = "${frontUrl}/tickets"
+                modifier = Modifier.fillMaxSize(),
+                navController = navController,
+                url = "$frontUrl/tickets",
+                onSelectableWorksReceived = { works ->
+                    sharedArchiveVM.loadSelectableWorksFromWeb(works)
+                },
+                archiveViewModel = sharedArchiveVM
             )
         }
 
-        // 🟦 마이페이지 (DATA 서버)
+
+        // 🟦 마이페이지
         composable(Route.WebMyPage.path) {
-            ArtiumWebView(url = "${frontUrl}/mypage")
+            ArtiumWebView(
+                url = "$frontUrl/mypage",
+                tokenManager = tokenViewModel.tokenManager,
+                onWebViewCreated = {}
+            )
         }
 
-        // 동적 URL (그대로)
-        composable(
-            route = "webview/{url}",
-            arguments = listOf(navArgument("url") { type = NavType.StringType })
-        ) { entry ->
-            val encodedUrl = entry.arguments?.getString("url") ?: ""
-            val url = Uri.decode(encodedUrl)
-            ArtiumWebView(url = url)
-        }
+        // =======================================================
+        // ⭐ 아카이브 메인 화면
+        // =======================================================
+        composable(Route.Archive.path) { backStackEntry ->
+//            val archiveViewModel = hiltViewModel<ArchiveViewModel>(backStackEntry)
+            LaunchedEffect(Unit) { sharedArchiveVM.loadArchiveMain() }
 
-        // 1. 아카이브 메인 화면
-        composable(Route.Archive.path) {
             ArchiveScreen(
                 navController = navController,
-                onCardClick = { navController.navigate(Route.MyViewedWorks.path) },
-                onArrowClick = { navController.navigate(Route.MyViewedWorks.path) },
-                onButtonClick = { navController.navigate(Route.MyViewedWorks.path) },
-                onNavigateToWriteArtWork = {
-                    navController.navigate(Route.WritingArtwork.createWriteRoute())
-                },
-                onNavigateToDetail = { workId ->
-                    navController.navigate(Route.MyArtworkDetail.createRoute(workId.toInt()))
-                },
-            )
-        }
+                viewModel = sharedArchiveVM,
 
-        // 2. 내가 본 작품 목록
-        composable(Route.MyViewedWorks.path) {
-            MyViewedWorksScreen(
-                navController = navController,
+                // 카드 클릭 → 내가 본 작품 목록으로
+                onCardClick = {
+                    navController.navigate(Route.MyViewedWorks.path)
+                },
+
+                // 오른쪽 화살표 클릭 → 내가 본 작품 목록으로
+                onArrowClick = {
+                    navController.navigate(Route.MyViewedWorks.path)
+                },
+
+                // 하단 버튼 클릭 → 내가 본 작품 목록으로
+                onButtonClick = {
+                    navController.navigate(Route.MyViewedWorks.path)
+                },
+
+                // "작품 쓰기" 버튼
                 onNavigateToWriteArtWork = {
                     navController.navigate(Route.WritingArtwork.createWriteRoute())
                 },
+
+                // 요약 카드에서 특정 아카이브 상세로 들어갈 때
                 onNavigateToDetail = { workId ->
-                    navController.navigate(Route.MyArtworkDetail.createRoute(workId))
+                    navController.navigate(
+                        Route.MyArtworkDetail.createRoute(workId.toInt())
+                    )
+                },
+                // ⭐⭐ 전체보기 버튼 → 여기 추가해야 함!!
+                onNavigateToTotalWorks = {
+                    navController.navigate(Route.MyViewedWorks.path)
                 }
             )
         }
 
 
-        // 3. 글쓰기 / 수정
+        // =======================================================
+        // ⭐ 내가 본 작품 목록
+        // =======================================================
+        composable(Route.MyViewedWorks.path) {
+            // LaunchedEffect(Unit) { sharedArchiveVM.loadArchiveList() }
+
+            MyViewedWorksScreen(
+                navController = navController,
+                viewModel = sharedArchiveVM,
+
+                // 글쓰기 버튼
+                onNavigateToWriteArtWork = {
+                    navController.navigate(Route.WritingArtwork.createWriteRoute())
+                },
+
+                // 작품 상세 보기 이동
+                onNavigateToDetail = { workId ->
+                    navController.navigate(
+                        Route.MyArtworkDetail.createRoute(workId)
+                    )
+                }
+            )
+        }
+
+
+        // =======================================================
+        // ⭐ 글쓰기 / 수정 화면
+        // =======================================================
         composable(
-            route = Route.WritingArtwork.path,
+            route = "writing-artwork?workId={workId}",
             arguments = listOf(
                 navArgument("workId") {
                     type = NavType.IntType
@@ -109,59 +154,195 @@ fun NavGraph(
                 }
             )
         ) { entry ->
-            val workId = entry.arguments?.getInt("workId") ?: -1
+            val id = entry.arguments?.getInt("workId") ?: -1
+
+            LaunchedEffect(id) {
+                sharedArchiveVM.enterWritingMode(id.takeIf { it != -1 })
+            }
+
             WritingArtworkScreen(
-                artworkId = workId,
+                viewModel = sharedArchiveVM,
+                onBackClick = { navController.popBackStack() },
                 onSaveComplete = { newId ->
                     navController.navigate(Route.MyArtworkDetail.createRoute(newId)) {
-                        popUpTo(Route.WritingArtwork.path) { inclusive = true }
+                        popUpTo("writing-artwork") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // =======================================================
+        // ⭐ 상세 화면 (보기)
+        // =======================================================
+        composable(
+            route = Route.MyArtworkDetail.path,
+            arguments = listOf(navArgument("workId") { type = NavType.IntType })
+        ) { entry ->
+            val workId = entry.arguments?.getInt("workId") ?: 0
+            val vm = sharedArchiveVM
+
+            LaunchedEffect(workId) {
+                vm.loadDetail(workId)
+            }
+
+            MyArtWorkDetailScreen(
+                navController = navController,
+                workId = workId,
+                viewModel = vm,
+                onNavigateToEdit = { idToEdit ->
+                    navController.navigate(Route.WritingArtwork.createEditRoute(idToEdit))
+                }
+            )
+        }
+
+        // =======================================================
+        // ⭐ 커뮤니티 영역 (기존 그대로 유지)
+        // =======================================================
+        composable(Route.Community.path) {
+            CommunityScreen(
+                navController = navController,
+                onNavigateToQnaList = { navController.navigate(CommunityRoute.QnaList.route) },
+                onNavigateToFreeList = { navController.navigate(CommunityRoute.FreeList.route) }
+            )
+        }
+
+        composable(CommunityRoute.QnaList.route) {
+            QnaScreen(
+                onBackClick = { navController.popBackStack() },
+                onWriteClick = { navController.navigate(CommunityRoute.QnaWrite.route) },
+                onPostClick = { postId ->
+                    navController.navigate(CommunityRoute.CommunityDetail.createRoute(postId))
+                }
+            )
+        }
+
+        composable(CommunityRoute.QnaWrite.route) {
+            QnaWritingScreen(
+                onBackClick = { navController.popBackStack() },
+                onSaveComplete = { updatedId ->
+                    // 1단계: 수정 화면 제거
+                    navController.popBackStack()
+
+                    // 2단계: 상세 화면으로 이동
+                    navController.navigate(CommunityRoute.CommunityDetail.createRoute(updatedId)) {
+                        launchSingleTop = true
+                    }
+                }
+
+
+
+
+            )
+        }
+
+        // ⭐ 통합된 상세 화면
+        composable(
+            route = CommunityRoute.CommunityDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            val postId = entry.arguments?.getInt("id") ?: -1
+
+            QnaDetailScreen(
+                navController = navController,
+                postId = postId,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(CommunityRoute.FreeList.route) {
+            FreeScreen(
+                onBackClick = { navController.popBackStack() },
+                onWriteClick = { navController.navigate(CommunityRoute.FreeWrite.route) },
+                onPostClick = { postId ->
+                    navController.navigate(CommunityRoute.CommunityDetail.createRoute(postId))
+                }
+            )
+        }
+
+        // Q&A 수정 전용 라우트
+        composable(
+            route = "edit/qna/{postId}",
+            arguments = listOf(
+                navArgument("postId") { type = NavType.IntType }
+            )
+        ) { entry ->
+            val postId = entry.arguments?.getInt("postId") ?: -1
+
+            QnaWritingScreen(
+                postId = postId,
+                onSaveComplete = { updatedId ->
+                    navController.navigate(CommunityRoute.CommunityDetail.createRoute(updatedId)) {
+                        popUpTo("edit/qna/$postId") { inclusive = true }
                     }
                 },
                 onBackClick = { navController.popBackStack() }
             )
         }
 
-        // 4. 상세 조회
+// 자유게시판 수정 전용 라우트
         composable(
-            route = Route.MyArtworkDetail.path,
-            arguments = listOf(navArgument("workId") { type = NavType.IntType })
+            route = "edit/free/{postId}",
+            arguments = listOf(
+                navArgument("postId") { type = NavType.IntType }
+            )
         ) { entry ->
-            val workId = entry.arguments?.getInt("workId") ?: 0
+            val postId = entry.arguments?.getInt("postId") ?: -1
 
-            MyArtWorkDetailScreen(
-                navController = navController,
-                workId = workId,
-                onNavigateToEdit = { idToEdit ->
-                    navController.navigate(Route.WritingArtwork.createEditRoute(idToEdit))
+            FreeBoardWritingScreen(
+                postId = postId,
+                onSaveComplete = { updatedId ->
+                    navController.navigate(CommunityRoute.CommunityDetail.createRoute(updatedId)) {
+                        popUpTo("edit/free/$postId") { inclusive = true }
+                    }
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+
+        composable(CommunityRoute.FreeWrite.route) {
+            FreeBoardWritingScreen(
+                onBackClick = { navController.popBackStack() },
+                onSaveComplete = { newId ->
+                    navController.navigate(CommunityRoute.CommunityDetail.createRoute(newId)) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
-        // 커뮤니티
-        composable(Route.Community.path) {
-            CommunityScreen(navController = navController)
-        }
 
-        // 5. 자유게시판 상세
+
         composable(
-            "free/detail/{postId}",
-            arguments = listOf(navArgument("postId") { type = NavType.IntType })
-        ) { entry ->
-            val postId = entry.arguments?.getInt("postId") ?: 0
-            FreeDetailScreen(
-                postId = postId,
-                onBackClick = { navController.popBackStack() }
+            route = "archive_detail/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) {
+            val id = it.arguments?.getInt("id") ?: 0
+            val viewModel: ArchiveViewModel = hiltViewModel()
+
+            MyArtWorkDetailScreen(
+                navController = navController,
+                workId = id,
+                viewModel = viewModel
             )
         }
 
-        // 6. 아카이브 둘러보기 상세
-        composable(
-            "archive/detail/{id}",
-            arguments = listOf(navArgument("id") { type = NavType.IntType })
-        ) { entry ->
-            val id = entry.arguments?.getInt("id") ?: 0
-            ArchiveExploreDetailScreen(
-                id = id,
-                onBackClick = { navController.popBackStack() }
+
+
+        // ==============================
+        // ⭐ 설정 화면
+        // ==============================
+//        composable(Route.Setting.path) {
+//            ArtiumWebView(
+//                url = "$frontUrl/mypage",    // 실제 설정 페이지 URL로 변경
+//                tokenManager = tokenViewModel.tokenManager
+//            )
+//        }
+
+        composable(Route.Setting.path) {
+            SettingWebViewScreen(
+                navController = navController,
+                tokenManager = tokenViewModel.tokenManager,
+                archiveViewModel = sharedArchiveVM
             )
         }
     }
