@@ -18,13 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.konkuk.artium.ui.common.component.HeaderBar
 import com.konkuk.artium.ui.feature.archive.component.PostBodyBox
 import com.konkuk.artium.ui.feature.community.component.CommentInputBar
 import com.konkuk.artium.ui.feature.community.component.CommentList
 import com.konkuk.artium.ui.feature.community.component.PostDetailHeader
-import com.konkuk.artium.ui.feature.community.viewmodel.Comment
-import com.konkuk.artium.ui.feature.community.viewmodel.FreeDetailViewModel
+import com.konkuk.artium.ui.feature.community.viewmodel.CommentUiModel
+import com.konkuk.artium.ui.feature.community.viewmodel.CommunityViewModel
 import com.konkuk.artium.ui.feature.community.viewmodel.PostDetailUiState
 import com.konkuk.artium.ui.theme.ArtiumTheme
 
@@ -36,31 +37,33 @@ import com.konkuk.artium.ui.theme.ArtiumTheme
 @Composable
 fun FreeDetailScreen(
     postId: Int,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    viewModel: CommunityViewModel = hiltViewModel()
 ) {
-    val viewModel: FreeDetailViewModel = hiltViewModel()
-
+    val uiState = viewModel.detail.collectAsState().value
     var commentInputValue by remember { mutableStateOf("") }
 
     LaunchedEffect(postId) {
-        viewModel.load(postId)
+        viewModel.loadDetail(postId)
     }
 
-    val ui = viewModel.detail.collectAsState().value
+    val ui by viewModel.detail.collectAsState()
 
 
     FreeDetailContent(
         post = ui,
-        comments = ui.comments.map {
-            Comment(it.commentId, it.writer, it.content, it.createdAt)
-        },
+        comments = ui.comments,
         commentInputValue = commentInputValue,
         onCommentChange = { commentInputValue = it },
         onSendComment = {
+            // ViewModel 호출 시 postId와 입력 값을 전달
             viewModel.writeComment(postId, commentInputValue)
+
+            // 전송 후 입력창 초기화
             commentInputValue = ""
         },
-        onBackClick = onBackClick
+        onBackClick = onBackClick,
+        viewModel = viewModel
     )
 }
 
@@ -72,16 +75,17 @@ fun FreeDetailScreen(
 @Composable
 fun FreeDetailContent(
     post: PostDetailUiState,
-    comments: List<Comment>,
+    comments: List<CommentUiModel>,
     commentInputValue: String,
     onCommentChange: (String) -> Unit,
     onSendComment: () -> Unit,
     onBackClick: () -> Unit = {},
+    viewModel: CommunityViewModel
 ) {
     Scaffold(
         topBar = {
             HeaderBar(
-                title = "자유게시판",
+                title = post.category,
                 onBackClick = onBackClick,
                 titleStyle = ArtiumTheme.typography.SB_20,
                 titleColor = ArtiumTheme.colors.primary
@@ -99,7 +103,7 @@ fun FreeDetailContent(
             PostDetailHeader(
                 title = post.title,
                 time = post.createdAt,
-                author = post.author,
+                author = "익명",
                 like = post.likeCount,
             )
 
@@ -113,7 +117,15 @@ fun FreeDetailContent(
             Divider(color = ArtiumTheme.colors.nv80)
 
             // 댓글 리스트
-            CommentList(comments = comments)
+            CommentList(
+                // 이제 comments는 List<CommentUiModel>입니다.
+                comments = comments,
+                // CommentList에서 myUserName이 제거되었으므로 제거합니다.
+                onDelete = { commentId ->
+                    // ViewModel이 인자로 들어왔으므로 접근 가능
+                    viewModel.deleteComment(commentId)
+                }
+            )
 
             Spacer(Modifier.height(16.dp))
 
@@ -147,7 +159,8 @@ fun PreviewFreeDetailScreen() {
             commentInputValue = "",
             onCommentChange = {},
             onSendComment = {},
-            onBackClick = {}
+            onBackClick = {},
+            viewModel = viewModel()
         )
     }
 }
