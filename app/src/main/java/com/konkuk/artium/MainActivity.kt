@@ -1,6 +1,9 @@
 package com.konkuk.artium
 
+import android.content.Context
 import android.os.Bundle
+import android.webkit.WebStorage
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -21,15 +24,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. 시스템바 영역까지 앱이 확장되도록 설정 (Edge-to-Edge)
-        // 이걸 false로 해야 statusBarsPadding()이 정상 작동합니다.
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        // 1. 앱 시작 시 WebView 캐시 초기화 호출
+        clearWebViewCache(applicationContext)
 
-        // 2. 상태바 아이콘 색상 설정 (중요!)
-        // 배경이 흰색이니까 아이콘을 '검은색(LightStatusBars = true)'으로 바꿔야 보입니다.
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-        insetsController.isAppearanceLightStatusBars = true // true: 검은색 아이콘, false: 흰색 아이콘
-        // insetsController.isAppearanceLightNavigationBars = true // (선택) 하단 네비바 아이콘도 검게
+        insetsController.isAppearanceLightStatusBars = true
 
         setContent {
             ArtiumTheme {
@@ -43,23 +43,33 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-
     }
 
-
-    @Preview(showBackground = true)
-    @Composable
-    fun GreetingPreview() {
-        ArtiumTheme {
-            val fakeNav = rememberNavController()
-            ArchiveScreen(
-                navController = fakeNav,
-                onCardClick = {},
-                onArrowClick = {},
-                onButtonClick = {},
-                onNavigateToWriteArtWork = {},
-                onNavigateToDetail = {}
-            )
+    // 2. WebView 캐시 초기화 함수 정의 (MainActivity 클래스의 멤버 함수)
+    private fun clearWebViewCache(context: Context) {
+        // WebView 객체를 생성하여 캐시를 지우는 작업은 UI 스레드에서 실행
+        runOnUiThread {
+            WebView(context).clearCache(true)
+            WebView(context).clearHistory()
+            WebView(context).clearFormData()
+            WebStorage.getInstance().deleteAllData()
+            // Log.d("WEBVIEW_CLEAN", "WebView cache completely cleared.")
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    ArtiumTheme {
+        val fakeNav = rememberNavController()
+        ArchiveScreen(
+            navController = fakeNav,
+            onCardClick = {},
+            onArrowClick = {},
+            onButtonClick = {},
+            onNavigateToWriteArtWork = {},
+            onNavigateToDetail = {}
+        )
     }
 }
