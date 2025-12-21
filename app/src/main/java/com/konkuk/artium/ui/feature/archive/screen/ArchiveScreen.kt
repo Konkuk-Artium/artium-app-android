@@ -1,5 +1,6 @@
 package com.konkuk.artium.ui.feature.archive.screen
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,8 +28,8 @@ import androidx.navigation.compose.rememberNavController
 import com.konkuk.artium.navigation.ArtiumBottomBar
 import com.konkuk.artium.ui.common.component.ArtiumTopBar
 import com.konkuk.artium.ui.feature.archive.component.MyArtworkList
-import com.konkuk.artium.ui.feature.archive.component.RecentWorkItem
 import com.konkuk.artium.ui.feature.archive.component.RecentWorkList
+import com.konkuk.artium.ui.feature.archive.component.RecentWorkUiItem
 import com.konkuk.artium.ui.feature.archive.component.SectionTitle
 import com.konkuk.artium.ui.feature.archive.component.TotalWorksBar
 import com.konkuk.artium.ui.feature.archive.viewmodel.ArchiveViewModel
@@ -43,16 +46,22 @@ fun ArchiveScreen(
     onNavigateToWriteArtWork: () -> Unit,
     onNavigateToTotalWorks: () -> Unit = {},
 ) {
-    // 1. ViewModel의 uiState를 구독합니다. (수정됨)
     val uiState by viewModel.uiState.collectAsState()
+
 
     // 2. uiState에서 최근 작품 리스트를 가져옵니다.
     val recentWorks = uiState.recentWorks
 
     // 3. 화면 시작 시 데이터 로드 함수 호출 (수정됨: loadArchiveList -> loadArchives)
+//    LaunchedEffect(Unit) {
+//        viewModel.loadArchiveList()
+//    }
     LaunchedEffect(Unit) {
-        viewModel.loadArchives()
+        viewModel.loadArchiveMain() // 최근 본 작품
+        viewModel.loadMyArtworks()  // My Artworks
     }
+
+    Log.d("AAA", "recent=${uiState.recentWorks.size}, my=${uiState.myWorks.size}")
 
     Scaffold(
         modifier = modifier
@@ -76,7 +85,7 @@ fun ArchiveScreen(
                 .background(Color.White)
                 .padding(padding)
         ) {
-            if (recentWorks.isEmpty()) {
+            if (uiState.recentWorks.isEmpty() && uiState.myWorks.isEmpty()) {
                 // 1. 데이터가 없을 때 -> 정중앙(Center) 배치
                 EmptyArchiveScreen(
                     modifier = Modifier.align(Alignment.Center),
@@ -84,6 +93,13 @@ fun ArchiveScreen(
                 )
             } else {
                 // 2. 데이터가 있을 때
+                // 모든 UI를 Column 안에 넣어야 정상 렌더됨
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                        .verticalScroll(rememberScrollState())
+                ) {
 
                 // -------------------------
                 // 1) 최근에 본 작품
@@ -91,46 +107,47 @@ fun ArchiveScreen(
                 SectionTitle(text = "최근에 본 작품")
                 Spacer(Modifier.height(12.dp))
 
-                RecentWorkList(
-                    works = recentWorks.map {
-                        RecentWorkItem(
-                            id = it.id,
-                            title = it.title,
-                            imageUrl = it.imageUrl,
-                            rating = it.rating
-                        )
-                    },
-                    onCardClick = { item ->
-                        onNavigateToDetail(item.id)
-                    },
-                    onArrowClick = { item ->
-                        onNavigateToDetail(item.id)
-                    }
-                )
-
-                Spacer(Modifier.height(20.dp))
-
-                // -------------------------
-                // 2) 내 작품 목록
-                // -------------------------
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 18.dp)
-                ) {
-                    MyArtworkList(
-                        onNavigateToDetail = { id ->
-                            onNavigateToDetail(id.toLong())
+                    RecentWorkList(
+                        works = recentWorks.map {
+                            RecentWorkUiItem(
+                                id = it.id,
+                                title = it.title,
+                                imageUrl = it.imageUrl,
+                                //rating = it.rating
+                            )
+                        },
+                        onCardClick = { item ->
+                            onNavigateToDetail(item.id)
+                        },
+                        onArrowClick = { item ->
+                            onNavigateToDetail(item.id)
                         }
                     )
 
-                    Spacer(Modifier.height(30.dp))
-
-                    TotalWorksBar(
-                        onTotalButtonClick = onNavigateToTotalWorks
-                    )
-                }
-
                 Spacer(Modifier.height(20.dp))
+
+                    // -------------------------
+                    // 2) 내 작품 목록
+                    // -------------------------
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 18.dp)
+                    ) {
+                        MyArtworkList(
+                            items = uiState.myWorks,
+                            onNavigateToDetail = { id -> onNavigateToDetail(id.toLong()) }
+                        )
+
+
+                        Spacer(Modifier.height(30.dp))
+
+                        TotalWorksBar(
+                            onTotalButtonClick = onNavigateToTotalWorks
+                        )
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+                }
             }
         }
     }
