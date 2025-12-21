@@ -1,17 +1,24 @@
 package com.konkuk.artium.ui.feature.community.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.konkuk.artium.R
@@ -31,12 +38,15 @@ fun QnaCard(
     post2Title: String,
     post2Content: String?,
     post2Comment: Int,
-    onArrowClick: () -> Unit = {}
+    onArrowClick: () -> Unit,
 ) {
     val isEmpty = post1Title.isNullOrEmpty() && post2Title.isNullOrEmpty()
 
     Card(
-        modifier = modifier,
+        modifier = modifier
+            .clickable {
+                onArrowClick()
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFDDDDDD))
@@ -45,13 +55,39 @@ fun QnaCard(
             modifier = Modifier
                 .padding(vertical = 12.dp)
         ) {
-            // 1. 섹션 헤더
-            SectionHeader(
-                title = "Q&A",
-                icon = painterResource(id = R.drawable.ic_question), // 제공된 프리뷰 아이콘 사용
-                showArrow = true,
-                onArrowClick = {}
-            )
+            // 1. 섹션 헤더 (직접 구현 및 클릭 리스너 적용)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onArrowClick() }
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                // 1-1. 왼쪽 아이콘 + 제목
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_question),
+                        contentDescription = "Q&A",
+                        modifier = Modifier.size(24.dp),
+                        tint = Color.Unspecified
+                    )
+                    Text(
+                        text = "Q&A",
+                        style = ArtiumTheme.typography.B_17,
+                        fontWeight = FontWeight.Bold,
+                        color = ArtiumTheme.colors.black,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+
+                // 1-2. '더보기' 화살표
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_arrow_big_right),
+                    contentDescription = "더보기",
+                    tint = Color.Unspecified
+                )
+            }
 
             if (isEmpty) {
                 Text(
