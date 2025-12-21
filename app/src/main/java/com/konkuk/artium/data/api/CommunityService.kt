@@ -4,7 +4,8 @@ import com.konkuk.artium.data.dto.request.CommentWriteRequestDto
 import com.konkuk.artium.data.dto.request.CommunityEditRequestDto
 import com.konkuk.artium.data.dto.request.CommunityPostRequestDto
 import com.konkuk.artium.data.dto.response.BaseResponse
-import com.konkuk.artium.data.dto.response.CommentResponseDto
+import com.konkuk.artium.data.dto.response.CommentDeleteResponse
+import com.konkuk.artium.data.dto.response.CommentWriteResponse
 import com.konkuk.artium.data.dto.response.CommunityDashboardResponseDto
 import com.konkuk.artium.data.dto.response.CommunityDetailResponseDto
 import com.konkuk.artium.data.dto.response.CommunityListResponseDto
@@ -65,10 +66,12 @@ interface CommunityService {
     suspend fun writeComment(
         @Path("id") postId: Long,
         @Body body: CommentWriteRequestDto
-    ): BaseResponse<CommentResponseDto>
+    ): CommentWriteResponse
+
 
     @DELETE("community/comment/{commentId}")
     suspend fun deleteComment(
         @Path("commentId") commentId: Long
-    ): BaseResponse<Unit>
+    ): BaseResponse<CommentDeleteResponse>
+
 }
